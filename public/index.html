@@ -22,10 +22,11 @@
             justify-content: center;
             align-items: center;
             padding: 20px;
-            background-image: url('/tlo.png');
+            background-color: #0c0c0c;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            transition: background-image 0.4s ease-in-out;
         }
 
         .overlay {
@@ -33,6 +34,7 @@
             inset: 0;
             background: rgba(0, 0, 0, 0.45);
             z-index: 1;
+            pointer-events: none;
         }
 
         .login-box {
@@ -79,7 +81,7 @@
             border: 1px solid #3a3a3a;
             border-radius: 6px;
             color: #fff;
-            font-size: 16px; /* zapobiega automatycznemu przybliżaniu na telefonach */
+            font-size: 16px;
             outline: none;
             transition: border-color 0.2s;
         }
@@ -109,14 +111,50 @@
             background-color: #005994;
         }
 
+        /* Podpis kierowcy w lewym dolnym rogu */
+        .driver-badge {
+            position: fixed;
+            bottom: 18px;
+            left: 18px;
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: rgba(20, 20, 20, 0.8);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f2f2f2;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+        }
+
+        .driver-badge span {
+            color: #4da6ff;
+            font-weight: 600;
+        }
+
         @media (max-width: 480px) {
             body {
-                padding: 14px;
+                padding: 16px;
+                background-position: 65% bottom;
             }
 
             .login-box {
-                padding: 26px 20px;
-                border-radius: 8px;
+                max-width: 440px;
+                width: 100%;
+                padding: 28px 20px;
+                border-radius: 10px;
+            }
+
+            .driver-badge {
+                bottom: 12px;
+                left: 12px;
+                padding: 6px 11px;
+                font-size: 12px;
             }
         }
     </style>
@@ -139,7 +177,44 @@
         </form>
     </div>
 
+    <div class="driver-badge" id="driverBadge">
+        📷 Autor zdjęcia: <span id="driverAuthor">antek.avi [2075]</span>
+    </div>
+
     <script>
+        // Lista czystych zdjęć (bez wklejonego napisu na obrazku)
+        const slides = [
+            { image: '/tlo.png', author: 'antek.avi [2075]' }
+            // Jak dodasz kolejne czyste screeny do folderu public/, dopisuj je tutaj:
+            // { image: '/screen2.png', author: 'Maciek' },
+            // { image: '/screen3.png', author: 'Kamil' }
+        ];
+
+        let currentSlide = 0;
+
+        function applySlide(index) {
+            const slide = slides[index];
+            if (!slide) return;
+
+            document.body.style.backgroundImage = `url('${slide.image}')`;
+
+            const authorEl = document.getElementById('driverAuthor');
+            if (authorEl) {
+                authorEl.textContent = slide.author;
+            }
+        }
+
+        // Ustawienie pierwszego zdjęcia od razu bez podwójnego tła
+        applySlide(currentSlide);
+
+        // Automatyczna zmiana zdjęcia tylko wtedy, gdy na liście są minimum 2 różne zdjęcia
+        if (slides.length > 1) {
+            setInterval(() => {
+                currentSlide = (currentSlide + 1) % slides.length;
+                applySlide(currentSlide);
+            }, 10000);
+        }
+
         function zaloguj(event) {
             event.preventDefault();
             const nick = document.getElementById("nick").value.trim();
