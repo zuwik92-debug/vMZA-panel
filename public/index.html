@@ -14,18 +14,18 @@
 
         html,
         body {
-            min-height: 100dvh;
+            height: 100dvh;
             width: 100%;
-            overflow-x: hidden;
-            overflow-y: auto;
+            overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: 0;
             background-color: #0c0c0c;
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
+            background-attachment: fixed;
             transition: background-image 0.4s ease-in-out;
         }
 
@@ -40,11 +40,12 @@
         .login-box {
             position: relative;
             z-index: 2;
+            margin: 16px;
             background: rgba(26, 26, 26, 0.92);
             backdrop-filter: blur(6px);
             padding: 36px 32px;
             border-radius: 10px;
-            width: 100%;
+            width: calc(100% - 32px);
             max-width: 400px;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.1);
@@ -111,7 +112,6 @@
             background-color: #005994;
         }
 
-        /* Podpis kierowcy w lewym dolnym rogu */
         .driver-badge {
             position: fixed;
             bottom: 18px;
@@ -139,13 +139,11 @@
 
         @media (max-width: 480px) {
             body {
-                padding: 16px;
                 background-position: 65% bottom;
             }
 
             .login-box {
                 max-width: 440px;
-                width: 100%;
                 padding: 28px 20px;
                 border-radius: 10px;
             }
@@ -182,12 +180,8 @@
     </div>
 
     <script>
-        // Lista czystych zdjęć (bez wklejonego napisu na obrazku)
         const slides = [
             { image: '/tlo.png', author: 'antek.avi [2075]' }
-            // Jak dodasz kolejne czyste screeny do folderu public/, dopisuj je tutaj:
-            // { image: '/screen2.png', author: 'Maciek' },
-            // { image: '/screen3.png', author: 'Kamil' }
         ];
 
         let currentSlide = 0;
@@ -204,10 +198,8 @@
             }
         }
 
-        // Ustawienie pierwszego zdjęcia od razu bez podwójnego tła
         applySlide(currentSlide);
 
-        // Automatyczna zmiana zdjęcia tylko wtedy, gdy na liście są minimum 2 różne zdjęcia
         if (slides.length > 1) {
             setInterval(() => {
                 currentSlide = (currentSlide + 1) % slides.length;
