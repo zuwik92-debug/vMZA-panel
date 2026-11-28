@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Główny - VMZA</title>
+    <title>Panel Główny - VMZA Warszawa</title>
     <link rel="stylesheet" href="panel.css">
 </head>
 <body>
     <header class="mobile-header">
-        <span class="mobile-brand">VMZA</span>
+        <span class="mobile-brand">VMZA <span>WARSZAWA</span></span>
         <button type="button" class="menu-toggle" id="menuToggle" aria-label="Otwórz menu">☰ Menu</button>
     </header>
 
@@ -16,7 +16,7 @@
 
     <div class="app-container">
         <aside class="sidebar" id="sidebar">
-            <h2>VMZA</h2>
+            <h2>VMZA <span>WARSZAWA</span></h2>
             <ul class="menu-list">
                 <li class="menu-item"><button type="button" class="active" onclick="window.location.reload()">🏠 Strona główna</button></li>
                 <li class="menu-item"><button type="button" onclick="window.location.href='grafik.html'">📅 Grafik</button></li>
@@ -26,46 +26,73 @@
                 <li class="menu-item"><button type="button" onclick="otworzOpcje('RAPORTY')">📊 Raporty</button></li>
                 <li class="menu-item"><button type="button" onclick="otworzOpcje('ZGŁOSZENIA')">⚠️ Zgłoszenia</button></li>
                 <li class="menu-item"><button type="button" onclick="otworzOpcje('WNIOSKI')">📝 Wnioski</button></li>
-                <li class="menu-item"><button type="button" class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button></li>
+                <li class="menu-item"><button type="button" class="btn-logout" onclick="logout()">🚪 Wyloguj</button></li>
             </ul>
         </aside>
 
         <main class="main-content">
             <div class="welcome-box">
-                <h1>Cześć, <span id="user-display" style="color: #007acc;">Kierowco</span>!</h1>
-                <p>Witaj w panelu pracowniczym VMZA WARSZAWA.</p>
+                <h1>Cześć, <span id="user-display" style="color: #ff5252;">Kierowco</span>!</h1>
+                <p id="user">Zalogowany jako: -</p>
             </div>
+
+            <section class="dashboard-grid">
+                <!-- Karta profilu kierowcy -->
+                <article class="info-card">
+                    <div class="info-card-header">
+                        <h3>🪪 Profil kierowcy</h3>
+                        <span class="badge-red" id="driverRank">Kierowca</span>
+                    </div>
+
+                    <div class="profile-row">
+                        <span>Nick / Kierowca</span>
+                        <span id="profileNick">-</span>
+                    </div>
+                    <div class="profile-row">
+                        <span>Stanowisko</span>
+                        <span id="profileRole">Kierowca liniowy</span>
+                    </div>
+                    <div class="profile-row">
+                        <span>Nr służbowy</span>
+                        <span id="profileId">VMZA-00</span>
+                    </div>
+                    <div class="profile-row">
+                        <span>Status</span>
+                        <span id="profileStatus">Aktywny</span>
+                    </div>
+                    <div class="profile-row">
+                        <span>Ostatnie wejście</span>
+                        <span id="profileLoginTime">-</span>
+                    </div>
+                </article>
+
+                <!-- Podgląd bieżącej zmiany / grafiku -->
+                <article class="info-card">
+                    <div class="info-card-header">
+                        <h3>📅 Bieżąca zmiana / Grafik</h3>
+                        <span class="badge-red" id="shiftBadge">Sprawdzanie...</span>
+                    </div>
+
+                    <div class="shift-highlight">
+                        <strong id="linia">Linia: -</strong>
+                        <p id="zmiana">Zmiana: -</p>
+                        <p id="autobusInfo">Wóz: brak przypisania</p>
+                    </div>
+
+                    <img id="busImage" class="bus-preview" alt="Podgląd przypisanego autobusu">
+
+                    <button type="button" class="btn-refresh" id="refreshScheduleBtn" onclick="pokazGrafik()">
+                        🔄 Odśwież grafik
+                    </button>
+                </article>
+            </section>
         </main>
     </div>
 
+    <script src="panel.js"></script>
     <script>
-        const user = localStorage.getItem("nick");
-        if (!user) {
-            window.location.href = "index.html";
-        } else {
-            document.getElementById("user-display").innerText = user;
-        }
-
         function otworzOpcje(nazwa) {
             alert(`Opcja "${nazwa}" jest obecnie w przygotowaniu.`);
-        }
-
-        const sidebar = document.getElementById("sidebar");
-        const menuToggle = document.getElementById("menuToggle");
-        const backdrop = document.getElementById("sidebarBackdrop");
-
-        function toggleMenu(forceState) {
-            const isOpen = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
-            sidebar.classList.toggle("open", isOpen);
-            backdrop.classList.toggle("open", isOpen);
-        }
-
-        if (menuToggle && backdrop && sidebar) {
-            menuToggle.addEventListener("click", () => toggleMenu());
-            backdrop.addEventListener("click", () => toggleMenu(false));
-            sidebar.querySelectorAll("button").forEach((btn) => {
-                btn.addEventListener("click", () => toggleMenu(false));
-            });
         }
     </script>
 </body>

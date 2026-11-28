@@ -19,7 +19,7 @@ body {
     align-items: center;
     justify-content: space-between;
     background-color: #161616;
-    border-bottom: 1px solid #222;
+    border-bottom: 1px solid #242424;
     padding: 12px 16px;
     position: sticky;
     top: 0;
@@ -32,22 +32,25 @@ body {
     letter-spacing: 1px;
 }
 
+.mobile-brand span {
+    color: #ff5252;
+}
+
 .menu-toggle {
-    background-color: #2a2a2a;
+    background-color: #262626;
     color: #fff;
-    border: 1px solid #3a3a3a;
+    border: 1px solid #383838;
     border-radius: 6px;
     padding: 8px 12px;
-    font-size: 16px;
+    font-size: 15px;
     min-height: 42px;
     cursor: pointer;
 }
 
 .menu-toggle:hover {
-    background-color: #383838;
+    background-color: #333333;
 }
 
-/* Ciemne tło po otwarciu menu na telefonie */
 .sidebar-backdrop {
     display: none;
     position: fixed;
@@ -67,7 +70,7 @@ body {
 }
 
 .sidebar {
-    width: 240px;
+    width: 250px;
     background-color: #161616;
     color: #ffffff;
     min-height: 100vh;
@@ -87,6 +90,14 @@ body {
     letter-spacing: 1px;
 }
 
+.sidebar h2 span {
+    color: #ff5252;
+    font-size: 13px;
+    display: block;
+    letter-spacing: 2px;
+    margin-top: 2px;
+}
+
 .menu-list {
     display: flex;
     flex-direction: column;
@@ -99,7 +110,7 @@ body {
     width: 100%;
     min-height: 44px;
     padding: 10px 14px;
-    background-color: #2a2a2a;
+    background-color: #242424;
     color: #ffffff;
     border: none;
     border-radius: 6px;
@@ -109,22 +120,23 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, border-color 0.2s;
 }
 
 .menu-item button:hover,
 .sidebar button:hover {
-    background-color: #363636;
+    background-color: #303030;
 }
 
 .menu-item button.active {
-    background-color: #353535;
-    border-left: 4px solid #007acc;
+    background-color: #2e1d1d;
+    border-left: 4px solid #d32f2f;
     padding-left: 10px;
 }
 
 .btn-logout {
     background-color: #4a2323 !important;
+    margin-top: 6px;
 }
 
 .btn-logout:hover {
@@ -144,14 +156,14 @@ body {
 
 .welcome-box {
     background: #161616;
-    border: 1px solid #222;
-    padding: 28px;
+    border: 1px solid #242424;
+    padding: 26px 28px;
     border-radius: 8px;
 }
 
 .welcome-box h1 {
     font-size: clamp(22px, 3vw, 30px);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     word-break: break-word;
 }
 
@@ -161,18 +173,120 @@ body {
     line-height: 1.5;
 }
 
-/* Wygodne przewijanie tabel i siatek na mniejszych ekranach */
-.table-responsive {
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    border-radius: 6px;
+/* Siatka kart: profil kierowcy + bieżąca zmiana */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
 }
 
-/* TABLET (do 1024px) */
+.info-card {
+    background: #161616;
+    border: 1px solid #242424;
+    border-radius: 8px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.info-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #242424;
+}
+
+.info-card-header h3 {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.badge-red {
+    background: rgba(211, 47, 47, 0.18);
+    color: #ff6b6b;
+    border: 1px solid rgba(211, 47, 47, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.profile-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    padding: 6px 0;
+}
+
+.profile-row span:first-child {
+    color: #9a9a9a;
+}
+
+.profile-row span:last-child {
+    font-weight: 600;
+    color: #ffffff;
+    text-align: right;
+}
+
+.shift-highlight {
+    background: #1d1d1d;
+    border-left: 3px solid #d32f2f;
+    border-radius: 6px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.shift-highlight strong {
+    font-size: 16px;
+    color: #ffffff;
+}
+
+.shift-highlight p {
+    font-size: 14px;
+    color: #bdbdbd;
+}
+
+.bus-preview {
+    width: 100%;
+    max-height: 210px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #262626;
+    display: none;
+}
+
+.bus-preview.visible {
+    display: block;
+}
+
+.btn-refresh {
+    align-self: flex-start;
+    background-color: #d32f2f;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-refresh:hover {
+    background-color: #b71c1c;
+}
+
 @media (max-width: 1024px) {
     .sidebar {
-        width: 210px;
+        width: 215px;
         padding: 20px 14px;
     }
 
@@ -181,12 +295,11 @@ body {
         padding: 24px 20px;
     }
 
-    .welcome-box {
-        padding: 22px;
+    .dashboard-grid {
+        grid-template-columns: 1fr;
     }
 }
 
-/* TELEFON (do 768px) */
 @media (max-width: 768px) {
     .app-container {
         flex-direction: column;
@@ -218,11 +331,8 @@ body {
         gap: 16px;
     }
 
-    .welcome-box {
+    .welcome-box,
+    .info-card {
         padding: 18px;
-    }
-
-    .welcome-box p {
-        font-size: 14px;
     }
 }
