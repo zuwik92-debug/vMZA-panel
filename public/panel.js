@@ -1,80 +1,75 @@
-// 🔥 start
 console.log("JS działa 🔥");
-console.log("Aktualny nick:", localStorage.getItem("nick"));
 
-// 👤 aktualny użytkownik
-let aktualnyNick = localStorage.getItem("nick");
+const aktualnyNick = localStorage.getItem("nick");
+console.log("Aktualny nick:", aktualnyNick);
 
-// pokaż nick
-document.getElementById("user").innerText =
-    "Zalogowany jako: " + aktualnyNick;
+const userEl = document.getElementById("user");
+if (userEl && aktualnyNick) {
+    userEl.innerText = "Zalogowany jako: " + aktualnyNick;
+}
 
-
-// 📅 pobieranie grafiku z bazy
 async function pokazGrafik() {
+    const liniaEl = document.getElementById("linia");
+    const zmianaEl = document.getElementById("zmiana");
+    const busImgEl = document.getElementById("busImage");
+
+    if (!aktualnyNick || (!liniaEl && !zmianaEl && !busImgEl)) {
+        return;
+    }
+
     try {
         console.log("Pobieram grafik dla:", aktualnyNick);
-
-        const res = await fetch("/grafik/" + aktualnyNick);
+        const res = await fetch("/grafik/" + encodeURIComponent(aktualnyNick));
         const g = await res.json();
-
         console.log("Dane z bazy:", g);
 
         if (!g || !g.linia) {
-            document.getElementById("linia").innerText = "Brak grafiku";
-            document.getElementById("zmiana").innerText = "";
-            document.getElementById("busImage").src = "";
+            if (liniaEl) liniaEl.innerText = "Brak grafiku";
+            if (zmianaEl) zmianaEl.innerText = "";
+            if (busImgEl) busImgEl.src = "";
             return;
         }
 
-        document.getElementById("linia").innerText =
-            "Linia: " + g.linia;
-
-        document.getElementById("zmiana").innerText =
-            "Zmiana: " + g.zmiana;
-
-        if (g.autobus) {
-            document.getElementById("busImage").src =
-                "bus" + g.autobus + ".jpg";
-        } else {
-            document.getElementById("busImage").src = "";
+        if (liniaEl) liniaEl.innerText = "Linia: " + g.linia;
+        if (zmianaEl) zmianaEl.innerText = "Zmiana: " + g.zmiana;
+        if (busImgEl) {
+            busImgEl.src = g.autobus ? "bus" + g.autobus + ".jpg" : "";
         }
-
     } catch (e) {
         console.log("Błąd pobierania:", e);
     }
 }
 
-
-// ▶️ pokaż grafik
 pokazGrafik();
 
-
-// 📑 zakładki
 function showTab(tab) {
-    document.getElementById("home").style.display = "none";
-    document.getElementById("grafik").style.display = "none";
-    document.getElementById("admin").style.display = "none";
+    ["home", "grafik", "admin"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
 
-    document.getElementById(tab).style.display = "block";
+    const target = document.getElementById(tab);
+    if (target) target.style.display = "block";
 }
 
-
-// 🚪 wylogowanie
 function logout() {
     localStorage.removeItem("nick");
     window.location.href = "index.html";
 }
 
-
-// 🛠️ zapis grafiku
 async function zapiszGrafik() {
     console.log("klik zapis 🔥");
 
-    const nick = document.getElementById("adminNick").value;
-    const linia = document.getElementById("adminLinia").value;
-    const zmiana = document.getElementById("adminZmiana").value;
-    const autobus = document.getElementById("adminBus").value;
+    const nickInput = document.getElementById("adminNick");
+    const liniaInput = document.getElementById("adminLinia");
+    const zmianaInput = document.getElementById("adminZmiana");
+    const busInput = document.getElementById("adminBus");
+    const statusEl = document.getElementById("adminStatus");
+
+    const nick = nickInput ? nickInput.value : "";
+    const linia = liniaInput ? liniaInput.value : "";
+    const zmiana = zmianaInput ? zmianaInput.value : "";
+    const autobus = busInput ? busInput.value : "";
 
     try {
         const res = await fetch("/grafik", {
@@ -82,33 +77,45 @@ async function zapiszGrafik() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                nick,
-                linia,
-                zmiana,
-                autobus
-            })
+            body: JSON.stringify({ nick, linia, zmiana, autobus })
         });
 
         const data = await res.json();
-
         console.log("ODPOWIEDŹ:", data);
 
-        document.getElementById("adminStatus").innerText =
-            "Zapisano w bazie 🔥";
+        if (statusEl) {
+            statusEl.innerText = "Zapisano w bazie 🔥";
+        }
 
-        // odśwież grafik jeśli edytujesz siebie
         if (nick === aktualnyNick) {
             await pokazGrafik();
         }
-
     } catch (e) {
         console.log("Błąd zapisu:", e);
     }
 
-    // wyczyść pola
-    document.getElementById("adminNick").value = "";
-    document.getElementById("adminLinia").value = "";
-    document.getElementById("adminZmiana").value = "";
-    document.getElementById("adminBus").value = "";
+    if (nickInput) nickInput.value = "";
+    if (liniaInput) liniaInput.value = "";
+    if (zmianaInput) zmianaInput.value = "";
+    if (busInput) busInput.value = "";
+}
+
+// Obsługa menu mobilnego (jeśli na stronie są odpowiednie elementy)
+const sidebarEl = document.getElementById("sidebar");
+const menuToggleEl = document.getElementById("menuToggle");
+const backdropEl = document.getElementById("sidebarBackdrop");
+
+if (sidebarEl && menuToggleEl && backdropEl) {
+    const setMenu = (open) => {
+        sidebarEl.classList.toggle("open", open);
+        backdropEl.classList.toggle("open", open);
+    };
+
+    menuToggleEl.addEventListener("click", () => {
+        setMenu(!sidebarEl.classList.contains("open"));
+    });
+    backdropEl.addEventListener("click", () => setMenu(false));
+    sidebarEl.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => setMenu(false));
+    });
 }

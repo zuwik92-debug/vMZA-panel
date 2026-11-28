@@ -1,7 +1,7 @@
 {
-  "name": "vmpk-panel",
+  "name": "vmza-panel",
   "version": "1.0.0",
-  "description": "Panel kierowcy VMPK",
+  "description": "Panel kierowcy VMZA",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

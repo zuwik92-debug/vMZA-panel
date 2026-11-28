@@ -12,5 +12,5 @@ app.get('*', (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`Serwer VMPK działa na porcie ${PORT}`);
+    console.log(`Serwer VMZA działa na porcie ${PORT}`);
 });

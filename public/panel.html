@@ -4,47 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Główny - VMZA</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body, html { height: 100vh; width: 100vw; overflow: hidden; background-color: #121212; color: #fff; }
-        
-        .app-container { display: flex; height: 100vh; }
-        
-        /* Panel boczny */
-        .sidebar { width: 260px; background-color: #161616; padding: 30px 20px; display: flex; flex-direction: column; gap: 30px; border-right: 1px solid #222; flex-shrink: 0; overflow-y: auto; }
-        .sidebar h2 { font-size: 26px; font-weight: bold; color: #fff; letter-spacing: 1px; }
-        .menu-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
-        .menu-item button { width: 100%; background-color: #2a2a2a; color: #fff; border: none; padding: 12px 15px; text-align: left; border-radius: 4px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 10px; transition: background 0.2s; }
-        .menu-item button:hover { background-color: #333; }
-        .menu-item button.active { background-color: #3a3a3a; border-left: 4px solid #007acc; padding-left: 11px; }
-        
-        .btn-logout { background-color: #4a2323 !important; }
-        .btn-logout:hover { background-color: #632d2d !important; }
-
-        /* Główna sekcja */
-        .main-content { flex-grow: 1; background-color: #0c0c0c; padding: 40px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; }
-        .welcome-box { background: #161616; border: 1px solid #222; padding: 30px; border-radius: 6px; }
-        .welcome-box h1 { font-size: 28px; margin-bottom: 10px; }
-        .welcome-box p { color: #aaa; font-size: 15px; }
-    </style>
+    <link rel="stylesheet" href="panel.css">
 </head>
 <body>
+    <header class="mobile-header">
+        <span class="mobile-brand">VMZA</span>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Otwórz menu">☰ Menu</button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <div class="app-container">
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <h2>VMZA</h2>
             <ul class="menu-list">
-                <li class="menu-item"><button class="active" onclick="window.location.reload()">🏠 Strona główna</button></li>
-                <li class="menu-item"><button onclick="window.location.href='grafik.html'">📅 Grafik</button></li>
-                <li class="menu-item"><button onclick="window.location.href='tabor.html'">🚌 Tabor</button></li>
-                <li class="menu-item"><button onclick="otworzOpcje('GODZINY ZMIAN')">⏱️ Godziny zmian</button></li>
-                
-                <!-- Poprawione przekierowanie do sklepu -->
-                <li class="menu-item"><button onclick="window.location.href='sklep.html'">🛒 Sklep</button></li>
-                <li class="menu-item"><button onclick="otworzOpcje('RAPORTY')">📊 Raporty</button></li>
-                <li class="menu-item"><button onclick="otworzOpcje('ZGŁOSZENIA')">⚠️ Zgłoszenia</button></li>
-                <li class="menu-item"><button onclick="otworzOpcje('WNIOSKI')">📝 Wnioski</button></li>
-                
-                <li class="menu-item"><button class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button></li>
+                <li class="menu-item"><button type="button" class="active" onclick="window.location.reload()">🏠 Strona główna</button></li>
+                <li class="menu-item"><button type="button" onclick="window.location.href='grafik.html'">📅 Grafik</button></li>
+                <li class="menu-item"><button type="button" onclick="window.location.href='tabor.html'">🚌 Tabor</button></li>
+                <li class="menu-item"><button type="button" onclick="otworzOpcje('GODZINY ZMIAN')">⏱️ Godziny zmian</button></li>
+                <li class="menu-item"><button type="button" onclick="window.location.href='sklep.html'">🛒 Sklep</button></li>
+                <li class="menu-item"><button type="button" onclick="otworzOpcje('RAPORTY')">📊 Raporty</button></li>
+                <li class="menu-item"><button type="button" onclick="otworzOpcje('ZGŁOSZENIA')">⚠️ Zgłoszenia</button></li>
+                <li class="menu-item"><button type="button" onclick="otworzOpcje('WNIOSKI')">📝 Wnioski</button></li>
+                <li class="menu-item"><button type="button" class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button></li>
             </ul>
         </aside>
 
@@ -58,10 +40,32 @@
 
     <script>
         const user = localStorage.getItem("nick");
-        if (!user) { window.location.href = "index.html"; } else { document.getElementById("user-display").innerText = user; }
+        if (!user) {
+            window.location.href = "index.html";
+        } else {
+            document.getElementById("user-display").innerText = user;
+        }
 
         function otworzOpcje(nazwa) {
             alert(`Opcja "${nazwa}" jest obecnie w przygotowaniu.`);
+        }
+
+        const sidebar = document.getElementById("sidebar");
+        const menuToggle = document.getElementById("menuToggle");
+        const backdrop = document.getElementById("sidebarBackdrop");
+
+        function toggleMenu(forceState) {
+            const isOpen = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
+            sidebar.classList.toggle("open", isOpen);
+            backdrop.classList.toggle("open", isOpen);
+        }
+
+        if (menuToggle && backdrop && sidebar) {
+            menuToggle.addEventListener("click", () => toggleMenu());
+            backdrop.addEventListener("click", () => toggleMenu(false));
+            sidebar.querySelectorAll("button").forEach((btn) => {
+                btn.addEventListener("click", () => toggleMenu(false));
+            });
         }
     </script>
 </body>
