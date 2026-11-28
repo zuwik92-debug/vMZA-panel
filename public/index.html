@@ -50,6 +50,29 @@
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
             border: 1px solid rgba(255, 255, 255, 0.1);
             text-align: center;
+            transform: translateX(0);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Pozycje okna na większych ekranach */
+        @media (min-width: 769px) {
+            .login-box.pos-left {
+                margin-left: clamp(32px, 6vw, 110px);
+                margin-right: auto;
+                transform: translateX(0);
+            }
+
+            .login-box.pos-right {
+                margin-left: auto;
+                margin-right: clamp(32px, 6vw, 110px);
+                transform: translateX(0);
+            }
+
+            .login-box.pos-center {
+                margin-left: auto;
+                margin-right: auto;
+                transform: translateX(0);
+            }
         }
 
         .login-box h2 {
@@ -114,27 +137,34 @@
 
         .driver-badge {
             position: fixed;
-            bottom: 18px;
-            left: 18px;
+            bottom: 14px;
+            left: 14px;
             z-index: 3;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 14px;
-            border-radius: 8px;
-            background: rgba(20, 20, 20, 0.8);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #f2f2f2;
-            font-size: 13px;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: rgba(20, 20, 20, 0.72);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e6e6e6;
+            font-size: 11px;
             font-weight: 500;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
             pointer-events: none;
         }
 
         .driver-badge span {
             color: #4da6ff;
             font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .login-box {
+                margin: 16px;
+                transform: none !important;
+            }
         }
 
         @media (max-width: 480px) {
@@ -149,10 +179,10 @@
             }
 
             .driver-badge {
-                bottom: 12px;
-                left: 12px;
-                padding: 6px 11px;
-                font-size: 12px;
+                bottom: 10px;
+                left: 10px;
+                padding: 4px 8px;
+                font-size: 10px;
             }
         }
     </style>
@@ -160,7 +190,7 @@
 <body>
     <div class="overlay"></div>
 
-    <div class="login-box">
+    <div class="login-box pos-right" id="loginBox">
         <h2>Logowanie do panelu</h2>
         <form onsubmit="zaloguj(event)">
             <div class="input-group">
@@ -176,12 +206,15 @@
     </div>
 
     <div class="driver-badge" id="driverBadge">
-        📷 Autor zdjęcia: <span id="driverAuthor">antek.avi [2075]</span>
+        📷 Autor zdjęcia: <span id="driverAuthor">Maciek</span>
     </div>
 
     <script>
+        // position: 'left' | 'center' | 'right'
         const slides = [
-            { image: '/tlo.png', author: 'antek.avi [2075]' }
+            { image: '/tlo.png', author: 'Maciek', position: 'right' }
+            // Kolejne zdjęcia dodawaj tutaj:
+            // { image: '/screen2.png', author: 'Kamil', position: 'left' }
         ];
 
         let currentSlide = 0;
@@ -195,6 +228,14 @@
             const authorEl = document.getElementById('driverAuthor');
             if (authorEl) {
                 authorEl.textContent = slide.author;
+            }
+
+            const loginBox = document.getElementById('loginBox');
+            if (loginBox) {
+                loginBox.classList.remove('pos-left', 'pos-center', 'pos-right');
+                const allowed = ['left', 'center', 'right'];
+                const pos = allowed.includes(slide.position) ? slide.position : 'center';
+                loginBox.classList.add(`pos-${pos}`);
             }
         }
 
