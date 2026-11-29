@@ -412,7 +412,7 @@
             border: 1px solid #242424;
             border-radius: 10px;
             padding: 20px 24px;
-            display: flex;
+            display: none;
             flex-direction: column;
             gap: 14px;
         }
@@ -625,7 +625,6 @@
             document.getElementById("user-info").innerText = user;
         }
 
-        // Nowa kadra vMZA Warszawa (bez starych kont)
         const KADRA = [
             { nick: "Marek", id: "4767", role: "Prezes / Kierownik R-6 \"Płochocińska\" / Dyspozytor", canManage: true },
             { nick: "xF3rfyx", id: "1132", role: "Członek zarządu / Egzaminator WORD", canManage: true },
@@ -685,7 +684,7 @@
 
         function getMondayOfWeek(baseDate) {
             const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-            const day = d.getDay(); // 0 = ndz, 1 = pon
+            const day = d.getDay();
             const diff = day === 0 ? -6 : 1 - day;
             d.setDate(d.getDate() + diff);
             return d;
@@ -734,7 +733,6 @@
 
             const activeMember = currentMember || { nick: user, id: "", role: "Kierowca" };
 
-            // Policz służby w wybranym tygodniu
             let weekDutiesCount = 0;
             weekDays.forEach((d) => {
                 if (getDutyForMemberOnDate(activeMember, d, scheduleDb)) {
@@ -745,7 +743,6 @@
             const dutyWord = weekDutiesCount === 1 ? "służba" : (weekDutiesCount >= 2 && weekDutiesCount <= 4 ? "służby" : "służb");
             document.getElementById("week-summary").innerText = `${weekDutiesCount} ${dutyWord} w tym tygodniu`;
 
-            // Upewnij się, że zaznaczony dzień jest poprawny
             const daysGrid = document.getElementById("daysGrid");
             const todayIso = formatIsoDate(new Date());
 
@@ -804,7 +801,7 @@
                         <div>
                             <div class="detail-eyebrow">${dateLabel}</div>
                             <div class="detail-title">Nie masz służby w tym dniu</div>
-                            <div class="detail-desc">Brak przypisanego kursu dla konta ${activeMember.nick}. Sprawdź służby pozostałych osób poniżej.</div>
+                            <div class="detail-desc">Brak przypisanego kursu dla kierowcy ${activeMember.nick}. Sprawdź służby pozostałych osób poniżej.</div>
                         </div>
                     </div>
                     <span class="free-pill">Dzień wolny</span>
@@ -817,6 +814,9 @@
             const crewList = document.getElementById("crewList");
             const crewHeading = document.getElementById("crewHeading");
             const searchQuery = (document.getElementById("crewSearch").value || "").trim().toLowerCase();
+
+            crewSection.style.display = activeMode === "crew" ? "flex" : "none";
+            if (activeMode !== "crew") return;
 
             const foundDate = weekDays.find((d) => formatIsoDate(d) === selectedDateKey) || weekDays[0];
             crewHeading.innerText = `Grafik załogi — ${foundDate.getDate()} ${pelneMiesiace[foundDate.getMonth()]} ${foundDate.getFullYear()}`;
@@ -845,8 +845,6 @@
                     </div>
                 `;
             }).join("");
-
-            crewSection.style.display = activeMode === "crew" || activeMode === "mine" ? "flex" : "none";
         }
 
         function selectDay(iso) {
@@ -890,7 +888,6 @@
 
         document.getElementById("crewSearch").addEventListener("input", renderGrafik);
 
-        // Menu mobilne
         const sidebar = document.getElementById("sidebar");
         const menuToggle = document.getElementById("menuToggle");
         const backdrop = document.getElementById("sidebarBackdrop");
