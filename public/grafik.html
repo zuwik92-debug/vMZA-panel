@@ -3,157 +3,911 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grafik Kierowców - vMZA</title>
+    <title>Grafik Kierowców - vMZA Warszawa</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body, html { height: 100vh; width: 100vw; overflow: hidden; background-color: #121212; color: #fff; }
-        
-        .app-container { display: flex; height: 100vh; }
-        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0c0c0c;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Menu mobilne */
+        .mobile-header {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #161616;
+            border-bottom: 1px solid #242424;
+            padding: 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .mobile-brand {
+            font-size: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .mobile-brand span {
+            color: #ff5252;
+        }
+
+        .menu-toggle {
+            background-color: #242424;
+            color: #fff;
+            border: 1px solid #383838;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+            min-height: 42px;
+            cursor: pointer;
+        }
+
+        .menu-toggle:hover {
+            background-color: #303030;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 95;
+        }
+
+        .sidebar-backdrop.open {
+            display: block;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
         /* Panel boczny */
-        .sidebar { width: 260px; background-color: #161616; padding: 30px 20px; display: flex; flex-direction: column; gap: 30px; border-right: 1px solid #222; flex-shrink: 0; overflow-y: auto; }
-        .sidebar h2 { font-size: 26px; font-weight: bold; color: #fff; letter-spacing: 1px; }
-        .menu-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
-        .menu-item button { width: 100%; background-color: #2a2a2a; color: #fff; border: none; padding: 12px 15px; text-align: left; border-radius: 4px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 10px; transition: background 0.2s; }
-        .menu-item button:hover { background-color: #333; }
-        .menu-item button.active { background-color: #3a3a3a; border-left: 4px solid #007acc; padding-left: 11px; }
-        
-        .btn-admin { border-left: 4px solid #ff9800 !important; background-color: #2e2416 !important; color: #ff9800 !important; display: none; }
-        .btn-admin:hover { background-color: #42331f !important; }
-        
-        .btn-logout { background-color: #4a2323 !important; }
-        .btn-logout:hover { background-color: #632d2d !important; }
+        .sidebar {
+            width: 250px;
+            background-color: #161616;
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            border-right: 1px solid #222;
+            flex-shrink: 0;
+            z-index: 100;
+            transition: transform 0.25s ease;
+        }
+
+        .sidebar h2 {
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .sidebar h2 span {
+            color: #ff5252;
+            font-size: 12px;
+            display: block;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            list-style: none;
+        }
+
+        .menu-item button {
+            width: 100%;
+            min-height: 44px;
+            background-color: #242424;
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            text-align: left;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .menu-item button:hover {
+            background-color: #303030;
+        }
+
+        .menu-item button.active {
+            background-color: #2e1d1d;
+            border-left: 4px solid #d32f2f;
+            padding-left: 10px;
+        }
+
+        .btn-admin {
+            border-left: 4px solid #ff9800 !important;
+            background-color: #2b2114 !important;
+            color: #ffb74d !important;
+            display: none !important;
+        }
+
+        .btn-admin.visible {
+            display: flex !important;
+        }
+
+        .btn-admin:hover {
+            background-color: #3b2d1a !important;
+        }
+
+        .btn-logout {
+            background-color: #4a2323 !important;
+            margin-top: 6px;
+        }
+
+        .btn-logout:hover {
+            background-color: #632d2d !important;
+        }
 
         /* Główna sekcja */
-        .main-content { flex-grow: 1; background-color: #0c0c0c; padding: 30px; display: flex; flex-direction: column; overflow: hidden; }
-        .header-section { margin-bottom: 20px; }
-        .header-section h1 { font-size: 24px; margin-bottom: 5px; color: #fff; text-transform: uppercase; }
-        .header-section p { color: #888; font-size: 14px; }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            background-color: #0c0c0c;
+            padding: 28px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
 
-        /* Kontener tabeli */
-        .table-container { flex-grow: 1; overflow: auto; background-color: #161616; border: 1px solid #222; border-radius: 6px; }
-        table { border-collapse: collapse; width: 100%; text-align: center; font-size: 13px; table-layout: auto; }
-        
-        th { background-color: #1f1f1f; color: #007acc; font-weight: bold; padding: 14px 12px; border: 1px solid #2a2a2a; position: sticky; top: 0; z-index: 2; white-space: nowrap; min-width: 150px; }
-        th:first-child { position: sticky; left: 0; background-color: #1f1f1f; z-index: 3; color: #fff; width: 160px; min-width: 160px; }
-        td { padding: 10px; border: 1px solid #2a2a2a; background-color: #161616; color: #ccc; height: 48px; white-space: nowrap; }
-        tr:hover td { background-color: #1c1c1c; }
-        td:first-child { position: sticky; left: 0; background-color: #1a1a1a; font-weight: bold; color: #fff; text-align: left; padding-left: 15px; border-right: 2px solid #2a2a2a; z-index: 1; }
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
 
-        .weekend td:first-child { color: #ff4d4d; }
-        .weekend td { background-color: #1a1515; }
+        .header-section h1 {
+            font-size: clamp(22px, 3vw, 28px);
+            margin-bottom: 6px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
 
-        th.boss-header { background-color: #1a2a40 !important; color: #38b6ff !important; border-bottom: 2px solid #38b6ff; }
-        .duty { display: inline-block; background-color: #007acc; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; color: #ffffff; border: 1px solid #005994; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .header-section p {
+            color: #9a9a9a;
+            font-size: 14px;
+        }
+
+        .header-section p span {
+            color: #ff5252;
+            font-weight: 600;
+        }
+
+        .controls-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .week-nav {
+            display: inline-flex;
+            align-items: center;
+            background: #161616;
+            border: 1px solid #262626;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .week-nav button {
+            background: transparent;
+            color: #fff;
+            border: none;
+            padding: 10px 13px;
+            cursor: pointer;
+            font-size: 14px;
+            min-height: 40px;
+            transition: background-color 0.2s;
+        }
+
+        .week-nav button:hover {
+            background: #242424;
+        }
+
+        .week-range-label {
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #e5e5e5;
+            white-space: nowrap;
+        }
+
+        .mode-switch {
+            display: inline-flex;
+            background: #161616;
+            border: 1px solid #262626;
+            border-radius: 8px;
+            padding: 3px;
+            gap: 3px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            color: #b0b0b0;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 13px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            min-height: 36px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .mode-btn.active {
+            background: #d32f2f;
+            color: #fff;
+        }
+
+        /* Kafelki dni tygodnia */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .day-card {
+            background: #161616;
+            border: 1px solid #242424;
+            border-radius: 10px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.15s, border-color 0.2s, background-color 0.2s;
+        }
+
+        .day-card:hover {
+            border-color: #444;
+            transform: translateY(-2px);
+        }
+
+        .day-card.selected {
+            background: #2b1313;
+            border-color: #d32f2f;
+            box-shadow: 0 0 0 1px rgba(211, 47, 47, 0.45);
+        }
+
+        .day-name {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #9e9e9e;
+        }
+
+        .day-card.selected .day-name {
+            color: #ff8a80;
+        }
+
+        .day-number {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: #fff;
+        }
+
+        .day-month {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .duty-pill {
+            margin-top: 4px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: rgba(211, 47, 47, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(211, 47, 47, 0.5);
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .day-card.selected .duty-pill {
+            background: #d32f2f;
+            color: #fff;
+            border-color: #ff5252;
+        }
+
+        .free-pill {
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+        }
+
+        .day-meta {
+            font-size: 11px;
+            color: #777;
+        }
+
+        /* Karta szczegółów dnia */
+        .detail-card {
+            background: #161616;
+            border: 1px solid #242424;
+            border-radius: 10px;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .detail-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .detail-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: rgba(211, 47, 47, 0.16);
+            border: 1px solid rgba(211, 47, 47, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .detail-eyebrow {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #ff6b6b;
+            margin-bottom: 4px;
+        }
+
+        .detail-title {
+            font-size: 19px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .detail-desc {
+            font-size: 14px;
+            color: #a3a3a3;
+        }
+
+        /* Lista służb całej załogi na wybrany dzień */
+        .crew-section {
+            background: #161616;
+            border: 1px solid #242424;
+            border-radius: 10px;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .crew-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #242424;
+        }
+
+        .crew-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .search-input {
+            background: #222;
+            border: 1px solid #343434;
+            color: #fff;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 13px;
+            min-width: 220px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #d32f2f;
+        }
+
+        .crew-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .crew-item {
+            background: #1c1c1c;
+            border: 1px solid #282828;
+            border-radius: 8px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .crew-item.is-me {
+            border-color: #d32f2f;
+            background: #241515;
+        }
+
+        .crew-nick {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .crew-role {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .crew-shift-tag {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+            background: #272727;
+            color: #b5b5b5;
+        }
+
+        .crew-shift-tag.assigned {
+            background: rgba(211, 47, 47, 0.22);
+            color: #ff7575;
+            border: 1px solid rgba(211, 47, 47, 0.45);
+        }
+
+        @media (max-width: 1100px) {
+            .days-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 900px) {
+            .crew-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-header {
+                display: flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 270px;
+                max-width: 82vw;
+                height: 100vh;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 20px rgba(0, 0, 0, 0.75);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                padding: 16px;
+                gap: 16px;
+            }
+
+            .days-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .detail-card {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 16px;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+        }
     </style>
 </head>
 <body>
+    <header class="mobile-header">
+        <span class="mobile-brand">VMZA <span>WARSZAWA</span></span>
+        <button type="button" class="menu-toggle" id="menuToggle">☰ Menu</button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <div class="app-container">
-        <aside class="sidebar">
-            <h2>VMZA</h2>
+        <aside class="sidebar" id="sidebar">
+            <h2>VMZA <span>WARSZAWA</span></h2>
             <ul class="menu-list">
                 <li class="menu-item"><button onclick="window.location.href='panel.html'">🏠 Strona główna</button></li>
                 <li class="menu-item"><button class="active" onclick="window.location.reload()">📅 Grafik</button></li>
                 <li class="menu-item"><button onclick="window.location.href='tabor.html'">🚌 Tabor</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('GODZINY ZMIAN')">⏱️ Godziny zmian</button></li>
-                
-                <!-- Poprawione przekierowanie do sklepu -->
                 <li class="menu-item"><button onclick="window.location.href='sklep.html'">🛒 Sklep</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('RAPORTY')">📊 Raporty</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('ZGŁOSZENIA')">⚠️ Zgłoszenia</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('WNIOSKI')">📝 Wnioski</button></li>
-                
-                <li class="menu-item" id="admin-menu-item"><button class="btn-admin" onclick="window.location.href='zarzadzaj.html'">✍️ Zarządzaj grafikiem</button></li>
-                
-                <li class="menu-item"><button class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button></li>
+                <li class="menu-item" id="admin-menu-item">
+                    <button class="btn-admin" id="btnAdmin" onclick="window.location.href='zarzadzaj.html'">✍️ Zarządzaj grafikiem</button>
+                </li>
+                <li class="menu-item">
+                    <button class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button>
+                </li>
             </ul>
         </aside>
 
         <main class="main-content">
-            <div class="header-section">
-                <h1 id="dynamic-title">GRAFIK VMZA WARSZAWA — ...</h1>
-                <p>Zalogowany jako: <span id="user-info" style="color: #007acc; font-weight: bold;">kierowca</span></p>
+            <div class="top-bar">
+                <div class="header-section">
+                    <h1 id="dynamic-title">Grafik vMZA Warszawa</h1>
+                    <p>Zalogowany jako: <span id="user-info">-</span> · <span id="week-summary">0 służb w tym tygodniu</span></p>
+                </div>
+
+                <div class="controls-group">
+                    <div class="week-nav">
+                        <button type="button" id="prevWeekBtn" title="Poprzedni tydzień">◀</button>
+                        <span class="week-range-label" id="weekRangeLabel">-</span>
+                        <button type="button" id="nextWeekBtn" title="Następny tydzień">▶</button>
+                        <button type="button" id="todayBtn">Dziś</button>
+                    </div>
+
+                    <div class="mode-switch">
+                        <button type="button" class="mode-btn active" id="modeMineBtn">Mój tydzień</button>
+                        <button type="button" class="mode-btn" id="modeCrewBtn">Załoga (dzień)</button>
+                    </div>
+                </div>
             </div>
 
-            <div class="table-container">
-                <table id="grafik-table">
-                    <thead id="table-head"></thead>
-                    <tbody id="table-body"></tbody>
-                </table>
-            </div>
+            <section class="days-grid" id="daysGrid"></section>
+
+            <section class="detail-card" id="detailCard"></section>
+
+            <section class="crew-section" id="crewSection">
+                <div class="crew-header">
+                    <h3 id="crewHeading">Służby załogi w wybranym dniu</h3>
+                    <input type="text" class="search-input" id="crewSearch" placeholder="Szukaj kierowcy lub nr...">
+                </div>
+                <div class="crew-list" id="crewList"></div>
+            </section>
         </main>
     </div>
 
     <script>
-        const user = localStorage.getItem("nick");
-        if (!user) { window.location.href = "index.html"; } else { document.getElementById("user-info").innerText = user; }
+        const user = (localStorage.getItem("nick") || "").trim();
+        if (!user) {
+            window.location.href = "index.html";
+        } else {
+            document.getElementById("user-info").innerText = user;
+        }
 
-        if (user === "admin" || user === "Ksawery" || user === "Michał" || user === "Maciek") {
-            document.querySelector(".btn-admin").style.display = "flex";
+        // Nowa kadra vMZA Warszawa (bez starych kont)
+        const KADRA = [
+            { nick: "Marek", id: "4767", role: "Prezes / Kierownik R-6 \"Płochocińska\" / Dyspozytor", canManage: true },
+            { nick: "xF3rfyx", id: "1132", role: "Członek zarządu / Egzaminator WORD", canManage: true },
+            { nick: "Ciu", id: "1483", role: "Kierowca R-1 \"Woronicza\", R-6 \"Płochocińska\"", canManage: false },
+            { nick: "MironPl2.0", id: "1515", role: "Kierowca R-1 \"Woronicza\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "Lean", id: "1777", role: "Kierownik firm ajencyjnych", canManage: true },
+            { nick: "antek.avi", id: "2075", role: "Zastępca kierownika R-1 \"Woronicza\" / Dyspozytor", canManage: true },
+            { nick: "Lotniczy_Kacper", id: "2139", role: "Kierownik R-2 \"Kleszczowa\" / Dyspozytor", canManage: true },
+            { nick: "thedevqpl", id: "2231", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "_mka_swiecie_", id: "2506", role: "Kierowca R-3 \"Ostrobramska\", firmy ajencyjne", canManage: false },
+            { nick: "MikolskiMKM", id: "2924", role: "Kierowca R-3 \"Ostrobramska\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "m4rcele3ekk", id: "3128", role: "Kierownik R-3 \"Ostrobramska\" / Dyspozytor", canManage: true },
+            { nick: "alxyzz_", id: "3249", role: "Zastępca kierownika R-4 \"Stalowa\" / Dyspozytor", canManage: true },
+            { nick: "szysz", id: "3266", role: "Zastępca kierownika R-3 \"Ostrobramska\" / Dyspozytor", canManage: true },
+            { nick: "koprek._18386", id: "4151", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "underthewater", id: "5213", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "El Macieslav", id: "5355", role: "Kierownik R-4 \"Stalowa\" / Dyspozytor", canManage: true },
+            { nick: "s2ybki_77", id: "5553", role: "Kierowca R-4 \"Stalowa\", R-6 \"Płochocińska\"", canManage: false },
+            { nick: "zviko", id: "5624", role: "Kierownik R-1 \"Woronicza\" / Dyspozytor", canManage: true },
+            { nick: "wojtekxrr", id: "6151", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "rolnik1312", id: "6651", role: "Kierowca R-2 \"Kleszczowa\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "ftszz", id: "6767", role: "Kierowca R-2 \"Kleszczowa\", firmy ajencyjne", canManage: false },
+            { nick: "vtsf", id: "", role: "Zastępca kierownika R-2 \"Kleszczowa\" / Dyspozytor", canManage: true }
+        ];
+
+        const currentMember = KADRA.find(
+            (m) => m.nick.toLowerCase() === user.toLowerCase()
+        );
+
+        const adminBtn = document.getElementById("btnAdmin");
+        if (user.toLowerCase() === "admin" || (currentMember && currentMember.canManage)) {
+            adminBtn.classList.add("visible");
         }
 
         function otworzOpcje(nazwa) {
             alert(`Opcja "${nazwa}" jest obecnie w przygotowaniu.`);
         }
 
-        const kierowcy = [
-            "Ksawery (42069)", "Michał (57137)", "Adam (1111)", "Adam (57771)", "Damian (7902)",
-            "Dawid (50555)", "Dominik (2712)", "Elnur (47601)", "Jakub (23801)", "Jakub (37192)",
-            "Kamil (3617)", "Maciek (5355)", "Mikołaj (433)", "Miłosz (65420)", "Oskar (57123)",
-            "Sebastian (2347)", "Szymon (78102)", "Wojtek (57812)", "Xawery (56459)"
+        const skrotyDni = ["NDZ", "PON", "WT", "ŚR", "CZW", "PT", "SOB"];
+        const pelneDni = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+        const skrotyMiesiecy = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
+        const pelneMiesiace = [
+            "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
+            "lipca", "sierpnia", "września", "października", "listopada", "grudnia"
         ];
 
-        function czyToSzef(nazwaKierowcy) {
-            return nazwaKierowcy.startsWith("Ksawery") || nazwaKierowcy.startsWith("Michał");
+        let weekOffset = 0;
+        let selectedDateKey = formatIsoDate(new Date());
+        let activeMode = "mine"; // "mine" | "crew"
+
+        function formatIsoDate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
         }
 
-        const nazwyMiesiecy = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
-        const dniTygodnia = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+        function getMondayOfWeek(baseDate) {
+            const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+            const day = d.getDay(); // 0 = ndz, 1 = pon
+            const diff = day === 0 ? -6 : 1 - day;
+            d.setDate(d.getDate() + diff);
+            return d;
+        }
 
-        function generujGrafik() {
-            const teraz = new Date();
-            const rok = teraz.getFullYear();
-            const miesiacIdx = teraz.getMonth();
+        function getWeekDays(offset) {
+            const now = new Date();
+            const monday = getMondayOfWeek(now);
+            monday.setDate(monday.getDate() + offset * 7);
 
-            document.getElementById("dynamic-title").innerText = `GRAFIK vMZA Warszawa — ${nazwyMiesiecy[miesiacIdx]} ${rok}`;
-
-            const bazaGrafiku = JSON.parse(localStorage.getItem("baza_grafiku")) || {};
-
-            const thead = document.getElementById("table-head");
-            let headHtml = `<tr><th>Dzień miesiąca</th>`;
-            kierowcy.forEach(kierowca => {
-                const klasaSzefa = czyToSzef(kierowca) ? ' class="boss-header"' : '';
-                headHtml += `<th${klasaSzefa}>${kierowca}</th>`;
-            });
-            headHtml += `</tr>`;
-            thead.innerHTML = headHtml;
-
-            const liczbaDni = new Date(rok, miesiacIdx + 1, 0).getDate();
-            const tbody = document.getElementById("table-body");
-            let bodyHtml = "";
-
-            for (let dzien = 1; dzien <= liczbaDni; dzien++) {
-                const dataDnia = new Date(rok, miesiacIdx, dzien);
-                const dzienTygodniaIdx = dataDnia.getDay();
-                const czyWeekend = (dzienTygodniaIdx === 0 || dzienTygodniaIdx === 6);
-                const klasaWiersza = czyWeekend ? ' class="weekend"' : '';
-
-                bodyHtml += `<tr${klasaWiersza}>`;
-                bodyHtml += `<td>${dzien} ${dniTygodnia[dzienTygodniaIdx]}</td>`;
-                
-                kierowcy.forEach(kierowca => {
-                    const klucz = `${kierowca}_${dzien}`;
-                    const sluzba = bazaGrafiku[klucz] || "";
-                    const wyswietlanyWpis = sluzba ? `<span class="duty">${sluzba}</span>` : "";
-                    bodyHtml += `<td>${wyswietlanyWpis}</td>`;
-                });
-                bodyHtml += `</tr>`;
+            const days = [];
+            for (let i = 0; i < 7; i++) {
+                const current = new Date(monday);
+                current.setDate(monday.getDate() + i);
+                days.push(current);
             }
-            tbody.innerHTML = bodyHtml;
+            return days;
         }
 
-        generujGrafik();
-        setInterval(generujGrafik, 10000);
+        function getDutyForMemberOnDate(member, dateObj, scheduleDb) {
+            const dayNum = dateObj.getDate();
+            const iso = formatIsoDate(dateObj);
+
+            const candidates = [
+                `${member.nick}_${iso}`,
+                `${member.nick}_${dayNum}`,
+                member.id ? `${member.nick} (${member.id})_${dayNum}` : null
+            ].filter(Boolean);
+
+            for (const key of candidates) {
+                if (scheduleDb[key]) {
+                    return scheduleDb[key];
+                }
+            }
+            return "";
+        }
+
+        function renderGrafik() {
+            const scheduleDb = JSON.parse(localStorage.getItem("baza_grafiku")) || {};
+            const weekDays = getWeekDays(weekOffset);
+            const firstDay = weekDays[0];
+            const lastDay = weekDays[6];
+
+            document.getElementById("weekRangeLabel").innerText =
+                `${firstDay.getDate()} ${skrotyMiesiecy[firstDay.getMonth()]} – ${lastDay.getDate()} ${skrotyMiesiecy[lastDay.getMonth()]}`;
+
+            const activeMember = currentMember || { nick: user, id: "", role: "Kierowca" };
+
+            // Policz służby w wybranym tygodniu
+            let weekDutiesCount = 0;
+            weekDays.forEach((d) => {
+                if (getDutyForMemberOnDate(activeMember, d, scheduleDb)) {
+                    weekDutiesCount++;
+                }
+            });
+
+            const dutyWord = weekDutiesCount === 1 ? "służba" : (weekDutiesCount >= 2 && weekDutiesCount <= 4 ? "służby" : "służb");
+            document.getElementById("week-summary").innerText = `${weekDutiesCount} ${dutyWord} w tym tygodniu`;
+
+            // Upewnij się, że zaznaczony dzień jest poprawny
+            const daysGrid = document.getElementById("daysGrid");
+            const todayIso = formatIsoDate(new Date());
+
+            let html = "";
+            weekDays.forEach((d) => {
+                const iso = formatIsoDate(d);
+                const isSelected = iso === selectedDateKey;
+                const isToday = iso === todayIso;
+                const duty = getDutyForMemberOnDate(activeMember, d, scheduleDb);
+
+                const assignedCount = KADRA.reduce((acc, m) => {
+                    return acc + (getDutyForMemberOnDate(m, d, scheduleDb) ? 1 : 0);
+                }, 0);
+
+                html += `
+                    <button type="button" class="day-card ${isSelected ? "selected" : ""}" onclick="selectDay('${iso}')">
+                        <span class="day-name">${skrotyDni[d.getDay()]}${isToday ? " · DZIŚ" : ""}</span>
+                        <span class="day-number">${d.getDate()}</span>
+                        <span class="day-month">${skrotyMiesiecy[d.getMonth()]}</span>
+                        ${duty
+                            ? `<span class="duty-pill">${duty}</span>`
+                            : `<span class="free-pill">wolne</span>`
+                        }
+                        <span class="day-meta">${assignedCount} obsadzonych</span>
+                    </button>
+                `;
+            });
+            daysGrid.innerHTML = html;
+
+            renderSelectedDayDetail(weekDays, activeMember, scheduleDb);
+            renderCrewForSelectedDay(weekDays, scheduleDb);
+        }
+
+        function renderSelectedDayDetail(weekDays, activeMember, scheduleDb) {
+            const detailCard = document.getElementById("detailCard");
+            const foundDate = weekDays.find((d) => formatIsoDate(d) === selectedDateKey) || weekDays[0];
+            const duty = getDutyForMemberOnDate(activeMember, foundDate, scheduleDb);
+            const dateLabel = `${foundDate.getDate()} ${pelneMiesiace[foundDate.getMonth()]} ${foundDate.getFullYear()} (${pelneDni[foundDate.getDay()]})`;
+
+            if (duty) {
+                detailCard.innerHTML = `
+                    <div class="detail-left">
+                        <div class="detail-icon">🚌</div>
+                        <div>
+                            <div class="detail-eyebrow">${dateLabel}</div>
+                            <div class="detail-title">Masz zaplanowaną służbę: ${duty}</div>
+                            <div class="detail-desc">Kierowca: ${activeMember.nick}${activeMember.id ? ` [nr ${activeMember.id}]` : ""} · ${activeMember.role}</div>
+                        </div>
+                    </div>
+                    <span class="duty-pill">W grafiku</span>
+                `;
+            } else {
+                detailCard.innerHTML = `
+                    <div class="detail-left">
+                        <div class="detail-icon">☕</div>
+                        <div>
+                            <div class="detail-eyebrow">${dateLabel}</div>
+                            <div class="detail-title">Nie masz służby w tym dniu</div>
+                            <div class="detail-desc">Brak przypisanego kursu dla konta ${activeMember.nick}. Sprawdź służby pozostałych osób poniżej.</div>
+                        </div>
+                    </div>
+                    <span class="free-pill">Dzień wolny</span>
+                `;
+            }
+        }
+
+        function renderCrewForSelectedDay(weekDays, scheduleDb) {
+            const crewSection = document.getElementById("crewSection");
+            const crewList = document.getElementById("crewList");
+            const crewHeading = document.getElementById("crewHeading");
+            const searchQuery = (document.getElementById("crewSearch").value || "").trim().toLowerCase();
+
+            const foundDate = weekDays.find((d) => formatIsoDate(d) === selectedDateKey) || weekDays[0];
+            crewHeading.innerText = `Grafik załogi — ${foundDate.getDate()} ${pelneMiesiace[foundDate.getMonth()]} ${foundDate.getFullYear()}`;
+
+            const filtered = KADRA.filter((m) => {
+                if (!searchQuery) return true;
+                return (
+                    m.nick.toLowerCase().includes(searchQuery) ||
+                    m.id.toLowerCase().includes(searchQuery) ||
+                    m.role.toLowerCase().includes(searchQuery)
+                );
+            });
+
+            crewList.innerHTML = filtered.map((m) => {
+                const shift = getDutyForMemberOnDate(m, foundDate, scheduleDb);
+                const isMe = m.nick.toLowerCase() === user.toLowerCase();
+                return `
+                    <div class="crew-item ${isMe ? "is-me" : ""}">
+                        <div>
+                            <div class="crew-nick">${m.nick}${m.id ? ` <span style="color:#888;font-weight:500;">(${m.id})</span>` : ""}</div>
+                            <div class="crew-role">${m.role}</div>
+                        </div>
+                        <span class="crew-shift-tag ${shift ? "assigned" : ""}">
+                            ${shift || "Wolne"}
+                        </span>
+                    </div>
+                `;
+            }).join("");
+
+            crewSection.style.display = activeMode === "crew" || activeMode === "mine" ? "flex" : "none";
+        }
+
+        function selectDay(iso) {
+            selectedDateKey = iso;
+            renderGrafik();
+        }
+
+        document.getElementById("prevWeekBtn").addEventListener("click", () => {
+            weekOffset -= 1;
+            const days = getWeekDays(weekOffset);
+            selectedDateKey = formatIsoDate(days[0]);
+            renderGrafik();
+        });
+
+        document.getElementById("nextWeekBtn").addEventListener("click", () => {
+            weekOffset += 1;
+            const days = getWeekDays(weekOffset);
+            selectedDateKey = formatIsoDate(days[0]);
+            renderGrafik();
+        });
+
+        document.getElementById("todayBtn").addEventListener("click", () => {
+            weekOffset = 0;
+            selectedDateKey = formatIsoDate(new Date());
+            renderGrafik();
+        });
+
+        document.getElementById("modeMineBtn").addEventListener("click", () => {
+            activeMode = "mine";
+            document.getElementById("modeMineBtn").classList.add("active");
+            document.getElementById("modeCrewBtn").classList.remove("active");
+            renderGrafik();
+        });
+
+        document.getElementById("modeCrewBtn").addEventListener("click", () => {
+            activeMode = "crew";
+            document.getElementById("modeCrewBtn").classList.add("active");
+            document.getElementById("modeMineBtn").classList.remove("active");
+            renderGrafik();
+        });
+
+        document.getElementById("crewSearch").addEventListener("input", renderGrafik);
+
+        // Menu mobilne
+        const sidebar = document.getElementById("sidebar");
+        const menuToggle = document.getElementById("menuToggle");
+        const backdrop = document.getElementById("sidebarBackdrop");
+
+        function setSidebar(open) {
+            sidebar.classList.toggle("open", open);
+            backdrop.classList.toggle("open", open);
+        }
+
+        menuToggle.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
+        backdrop.addEventListener("click", () => setSidebar(false));
+        sidebar.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => setSidebar(false));
+        });
+
+        renderGrafik();
+        setInterval(renderGrafik, 10000);
     </script>
 </body>
 </html>
