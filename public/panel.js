@@ -1,38 +1,227 @@
 console.log("JS działa 🔥");
 
-// 🆕 NOWA LISTA KIEROWCÓW (wpisz tutaj aktualnych kierowców zamiast starych)
+// Aktualna kadra vMZA Warszawa
 const DRIVERS = [
     {
-        nick: "Maciek",
-        rank: "Kierowca",
-        role: "Kierowca liniowy",
-        badgeId: "VMZA-101",
-        status: "Na służbie",
-        defaultLinia: "116",
-        defaultZmiana: "A (05:10 - 13:25)",
+        nick: "Marek",
+        rank: "Prezes, Egzaminator WORD, Kierownik zajezdni R-6 \"Płochocińska\", Kierowca R-1 \"Woronicza\", Kierowca R-2 \"Kleszczowa\", Dyspozytor",
+        role: "Prezes / Kierownik zajezdni R-6 \"Płochocińska\" / Dyspozytor",
+        badgeId: "4767",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
         defaultBus: ""
     },
     {
-        nick: "Kamil",
-        rank: "Dyspozytor",
-        role: "Dyspozytor ruchu",
-        badgeId: "VMZA-010",
-        status: "Dostępny",
-        defaultLinia: "-",
-        defaultZmiana: "Dyżur centrali",
+        nick: "xF3rfyx",
+        rank: "Członek zarządu, Egzaminator WORD, Kierowca R-2 \"Kleszczowa\", Kierowca R-4 \"Stalowa\"",
+        role: "Członek zarządu / Egzaminator WORD",
+        badgeId: "1132",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "Ciu",
+        rank: "Kierowca R-1 \"Woronicza\", Kierowca R-6 \"Płochocińska\"",
+        role: "Kierowca liniowy",
+        badgeId: "1483",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "MironPl2.0",
+        rank: "Kierowca R-1 \"Woronicza\", Kierowca R-4 \"Stalowa\"",
+        role: "Kierowca liniowy",
+        badgeId: "1515",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "Lean",
+        rank: "Kierownik firm ajencyjnych, Kierowca R-4 \"Stalowa\", Kierowca firm ajencyjnych",
+        role: "Kierownik firm ajencyjnych",
+        badgeId: "1777",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "antek.avi",
+        rank: "Zastępca kierownika zajezdni R-1 \"Woronicza\", Kierowca R-4 \"Stalowa\", Kierowca firm ajencyjnych, Dyspozytor",
+        role: "Zastępca kierownika zajezdni R-1 \"Woronicza\" / Dyspozytor",
+        badgeId: "2075",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "Lotniczy_Kacper",
+        rank: "Kierownik R-2 \"Kleszczowa\", Kierowca R-2 \"Kleszczowa\", Dyspozytor",
+        role: "Kierownik R-2 \"Kleszczowa\" / Dyspozytor",
+        badgeId: "2139",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "thedevqpl",
+        rank: "Kierowca R-1 \"Woronicza\", Kierowca firm ajencyjnych",
+        role: "Kierowca liniowy",
+        badgeId: "2231",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "_mka_swiecie_",
+        rank: "Kierowca R-3 \"Ostrobramska\", Kierowca firm ajencyjnych",
+        role: "Kierowca liniowy",
+        badgeId: "2506",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "MikolskiMKM",
+        rank: "Kierowca R-3 \"Ostrobramska\", Kierowca R-4 \"Stalowa\"",
+        role: "Kierowca liniowy",
+        badgeId: "2924",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "m4rcele3ekk",
+        rank: "Kierownik zajezdni R-3 \"Ostrobramska\", Kierowca R-4 \"Stalowa\", Kierowca R-6 \"Płochocińska\", Dyspozytor",
+        role: "Kierownik zajezdni R-3 \"Ostrobramska\" / Dyspozytor",
+        badgeId: "3128",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "alxyzz_",
+        rank: "Zastępca kierownika R-4 \"Stalowa\", Kierowca R-3 \"Ostrobramska\", Kierowca R-4 \"Stalowa\", Dyspozytor",
+        role: "Zastępca kierownika R-4 \"Stalowa\" / Dyspozytor",
+        badgeId: "3249",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "szysz",
+        rank: "Zastępca kierownika R-3 \"Ostrobramska\", Kierowca R-2 \"Kleszczowa\", Kierowca R-3 \"Ostrobramska\", Dyspozytor",
+        role: "Zastępca kierownika R-3 \"Ostrobramska\" / Dyspozytor",
+        badgeId: "3266",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "koprek._18386",
+        rank: "Kierowca R-1 \"Woronicza\", Kierowca firm ajencyjnych",
+        role: "Kierowca liniowy",
+        badgeId: "4151",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "underthewater",
+        rank: "Kierowca R-1 \"Woronicza\", Kierowca firm ajencyjnych",
+        role: "Kierowca liniowy",
+        badgeId: "5213",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "El Macieslav",
+        rank: "Kierownik zajezdni R-4 \"Stalowa\", Kierowca R-1 \"Woronicza\", Kierowca R-4 \"Stalowa\", Dyspozytor",
+        role: "Kierownik zajezdni R-4 \"Stalowa\" / Dyspozytor",
+        badgeId: "5355",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "s2ybki_77",
+        rank: "Kierowca R-4 \"Stalowa\", Kierowca R-6 \"Płochocińska\"",
+        role: "Kierowca liniowy",
+        badgeId: "5553",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "zviko",
+        rank: "Kierownik zajezdni R-1 \"Woronicza\", Kierowca R-2 \"Kleszczowa\", Kierowca R-4 \"Stalowa\", Dyspozytor",
+        role: "Kierownik zajezdni R-1 \"Woronicza\" / Dyspozytor",
+        badgeId: "5624",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "wojtekxrr",
+        rank: "Kierowca R-1 \"Woronicza\", Kierowca firm ajencyjnych",
+        role: "Kierowca liniowy",
+        badgeId: "6151",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "rolnik1312",
+        rank: "Kierowca R-2 \"Kleszczowa\", Kierowca R-4 \"Stalowa\"",
+        role: "Kierowca liniowy",
+        badgeId: "6651",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "ftszz",
+        rank: "Kierowca R-2 \"Kleszczowa\", Kierowca firm ajencyjnych",
+        role: "Kierowca liniowy",
+        badgeId: "6767",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
+        defaultBus: ""
+    },
+    {
+        nick: "vtsf",
+        rank: "Zastępca kierownika zajezdni R-2 \"Kleszczowa\", Kierowca R-1 \"Woronicza\", Kierowca R-2 \"Kleszczowa\", Dyspozytor",
+        role: "Zastępca kierownika zajezdni R-2 \"Kleszczowa\" / Dyspozytor",
+        badgeId: "9432",
+        status: "Aktywny",
+        defaultLinia: "",
+        defaultZmiana: "",
         defaultBus: ""
     }
-    // Dodawaj kolejnych kierowców według tego samego wzoru:
-    // {
-    //     nick: "NowyNick",
-    //     rank: "Kierowca",
-    //     role: "Kierowca liniowy",
-    //     badgeId: "VMZA-102",
-    //     status: "Aktywny",
-    //     defaultLinia: "180",
-    //     defaultZmiana: "B (13:30 - 21:45)",
-    //     defaultBus: ""
-    // }
 ];
 
 const aktualnyNick = (localStorage.getItem("nick") || "").trim();
@@ -54,7 +243,7 @@ function getDriverProfile(nick) {
         nick: nick || "Kierowca",
         rank: "Kierowca",
         role: "Kierowca liniowy",
-        badgeId: "VMZA-NEW",
+        badgeId: "Brak",
         status: "Aktywny",
         defaultLinia: "",
         defaultZmiana: "",
@@ -69,7 +258,7 @@ function renderDriverProfile() {
     if (userDisplay) userDisplay.innerText = profile.nick;
 
     const userEl = document.getElementById("user");
-    if (userEl) userEl.innerText = `Zalogowany jako: ${profile.nick} (${profile.rank})`;
+    if (userEl) userEl.innerText = `Zalogowany jako: ${profile.nick}`;
 
     const rankEl = document.getElementById("driverRank");
     if (rankEl) rankEl.innerText = profile.rank;
@@ -81,7 +270,7 @@ function renderDriverProfile() {
     if (profileRole) profileRole.innerText = profile.role;
 
     const profileId = document.getElementById("profileId");
-    if (profileId) profileId.innerText = profile.badgeId;
+    if (profileId) profileId.innerText = profile.badgeId || "-";
 
     const profileStatus = document.getElementById("profileStatus");
     if (profileStatus) profileStatus.innerText = profile.status;
@@ -169,7 +358,6 @@ async function pokazGrafik() {
         console.log("Fallback grafiku (brak wpisu w bazie lub offline):", e.message);
     }
 
-    // Jeśli baza nie zwróciła grafiku, użyj domyślnego z karty nowego kierowcy (jeśli jest)
     applyScheduleView({
         linia: profile.defaultLinia,
         zmiana: profile.defaultZmiana,
