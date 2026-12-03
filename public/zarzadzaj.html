@@ -3,150 +3,816 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zarządzanie Grafikiem - VMZA WARSZAWA</title>
+    <title>Zarządzanie grafikiem - vMZA Warszawa</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body, html { height: 100vh; width: 100vw; overflow: hidden; background-color: #121212; color: #fff; }
-        
-        .app-container { display: flex; height: 100vh; }
-        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0e0e0e;
+            color: #f2f2f2;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Menu mobilne */
+        .mobile-header {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #161616;
+            border-bottom: 1px solid #252525;
+            padding: 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .mobile-brand {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .mobile-brand span {
+            color: #e53935;
+        }
+
+        .menu-toggle {
+            background-color: #232323;
+            color: #f2f2f2;
+            border: 1px solid #353535;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 14px;
+            min-height: 40px;
+            cursor: pointer;
+        }
+
+        .menu-toggle:hover {
+            background-color: #2e2e2e;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 95;
+        }
+
+        .sidebar-backdrop.open {
+            display: block;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
         /* Panel boczny */
-        .sidebar { width: 260px; background-color: #161616; padding: 30px 20px; display: flex; flex-direction: column; gap: 30px; border-right: 1px solid #222; flex-shrink: 0; }
-        .menu-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
-        .menu-item button { width: 100%; background-color: #2a2a2a; color: #fff; border: none; padding: 12px 15px; text-align: left; border-radius: 4px; cursor: pointer; font-size: 14px; }
-        .menu-item button:hover, .menu-item button.active { background-color: #3a3a3a; border-left: 4px solid #ff9800; padding-left: 11px; }
-        
-        .btn-logout { background-color: #4a2323 !important; }
-        .btn-logout:hover { background-color: #632d2d !important; }
+        .sidebar {
+            width: 248px;
+            background-color: #151515;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            border-right: 1px solid #242424;
+            flex-shrink: 0;
+            z-index: 100;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar h2 {
+            font-size: 23px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .sidebar h2 span {
+            color: #e53935;
+            font-size: 11px;
+            display: block;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .menu-item button {
+            width: 100%;
+            min-height: 42px;
+            background-color: #212121;
+            color: #ececec;
+            border: 1px solid #2b2b2b;
+            padding: 9px 13px;
+            text-align: left;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .menu-item button:hover {
+            background-color: #2b2b2b;
+        }
+
+        .menu-item button.active {
+            background-color: #291818;
+            border-color: #d32f2f;
+            border-left: 3px solid #d32f2f;
+        }
+
+        .btn-admin {
+            border-left: 3px solid #f59e0b !important;
+            background-color: #261e12 !important;
+            color: #fbbf24 !important;
+        }
+
+        .btn-admin:hover {
+            background-color: #342918 !important;
+        }
+
+        .btn-logout {
+            background-color: #3c1d1d !important;
+            border-color: #552828 !important;
+            margin-top: 6px;
+        }
+
+        .btn-logout:hover {
+            background-color: #522424 !important;
+        }
 
         /* Główna sekcja */
-        .main-content { flex-grow: 1; background-color: #0c0c0c; padding: 30px; display: flex; flex-direction: column; overflow-y: auto; }
-        .header-section { margin-bottom: 30px; }
-        .header-section h1 { font-size: 24px; margin-bottom: 5px; color: #ff9800; text-transform: uppercase; }
-        
-        /* Formularz edycji */
-        .admin-box { background: #161616; border: 1px solid #222; padding: 25px; border-radius: 6px; max-width: 500px; width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; font-size: 12px; font-weight: bold; color: #aaa; margin-bottom: 8px; text-transform: uppercase; }
-        .form-group select, .form-group input { width: 100%; padding: 12px; background: #222; border: 1px solid #333; color: #fff; border-radius: 4px; font-size: 14px; outline: none; }
-        .form-group select:focus, .form-group input:focus { border-color: #ff9800; }
-        
-        .btn-save { width: 100%; padding: 14px; background: #ff9800; color: #121212; border: none; border-radius: 4px; font-weight: bold; font-size: 14px; cursor: pointer; text-transform: uppercase; transition: background 0.2s; }
-        .btn-save:hover { background: #e08600; }
-        
-        .status-msg { margin-top: 15px; font-size: 13px; text-align: center; display: none; font-weight: bold; }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            background-color: #0e0e0e;
+            padding: 26px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #222;
+        }
+
+        .header-section h1 {
+            font-size: clamp(21px, 2.6vw, 26px);
+            margin-bottom: 4px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .header-section p {
+            color: #969696;
+            font-size: 13px;
+        }
+
+        .header-section p span {
+            color: #ef5350;
+            font-weight: 600;
+        }
+
+        .access-denied {
+            background: #151515;
+            border: 1px solid #2b2b2b;
+            border-left: 3px solid #d32f2f;
+            border-radius: 5px;
+            padding: 22px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .access-denied h2 {
+            font-size: 18px;
+            color: #ff7575;
+        }
+
+        .access-denied p {
+            font-size: 14px;
+            color: #b5b5b5;
+            line-height: 1.5;
+        }
+
+        .manage-grid {
+            display: grid;
+            grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        .card {
+            background: #151515;
+            border: 1px solid #252525;
+            border-radius: 5px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f0f0f0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #242424;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #b0b0b0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .field select,
+        .field input {
+            background: #1d1d1d;
+            border: 1px solid #303030;
+            color: #fff;
+            border-radius: 4px;
+            padding: 9px 11px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .field select:focus,
+        .field input:focus {
+            border-color: #d32f2f;
+        }
+
+        .driver-meta-box {
+            background: #1b1b1b;
+            border: 1px solid #282828;
+            border-radius: 4px;
+            padding: 10px 12px;
+            font-size: 12px;
+            color: #a8a8a8;
+            line-height: 1.45;
+        }
+
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .preset-btn {
+            background: #202020;
+            border: 1px solid #323232;
+            color: #dcdcdc;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .preset-btn:hover {
+            background: #2a2a2a;
+            border-color: #444;
+        }
+
+        .actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-primary {
+            background: #d32f2f;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            flex: 1;
+            min-width: 130px;
+        }
+
+        .btn-primary:hover {
+            background: #b71c1c;
+        }
+
+        .btn-secondary {
+            background: #242424;
+            color: #e2e2e2;
+            border: 1px solid #363636;
+            border-radius: 4px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: #2e2e2e;
+        }
+
+        .feedback-msg {
+            font-size: 13px;
+            padding: 8px 11px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .feedback-msg.ok {
+            display: block;
+            background: rgba(46, 125, 50, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.45);
+            color: #a5d6a7;
+        }
+
+        .feedback-msg.warn {
+            display: block;
+            background: rgba(211, 47, 47, 0.2);
+            border: 1px solid rgba(239, 83, 80, 0.45);
+            color: #ff8a80;
+        }
+
+        .overview-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .overview-toolbar span {
+            font-size: 12px;
+            color: #969696;
+        }
+
+        .assigned-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .assigned-row {
+            background: #1a1a1a;
+            border: 1px solid #262626;
+            border-radius: 4px;
+            padding: 10px 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .assigned-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .assigned-driver {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .assigned-date {
+            font-size: 12px;
+            color: #969696;
+        }
+
+        .assigned-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .shift-badge {
+            background: rgba(211, 47, 47, 0.2);
+            border: 1px solid rgba(211, 47, 47, 0.45);
+            color: #ff7575;
+            padding: 4px 9px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .mini-btn {
+            background: #242424;
+            border: 1px solid #353535;
+            color: #ddd;
+            border-radius: 3px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover {
+            background: #303030;
+        }
+
+        .mini-btn.del:hover {
+            background: #4a1d1d;
+            border-color: #7a2929;
+            color: #ff8a80;
+        }
+
+        .empty-state {
+            font-size: 13px;
+            color: #888;
+            padding: 10px 0;
+        }
+
+        @media (max-width: 980px) {
+            .manage-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-header {
+                display: flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 265px;
+                max-width: 82vw;
+                height: 100vh;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 18px rgba(0, 0, 0, 0.7);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                padding: 16px;
+                gap: 14px;
+            }
+        }
     </style>
 </head>
 <body>
+    <header class="mobile-header">
+        <span class="mobile-brand">VMZA <span>WARSZAWA</span></span>
+        <button type="button" class="menu-toggle" id="menuToggle">Menu</button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <div class="app-container">
-        <aside class="sidebar">
-            <h2>VMZA</h2>
+        <aside class="sidebar" id="sidebar">
+            <h2>VMZA <span>WARSZAWA</span></h2>
             <ul class="menu-list">
                 <li class="menu-item"><button onclick="window.location.href='panel.html'">🏠 Strona główna</button></li>
                 <li class="menu-item"><button onclick="window.location.href='grafik.html'">📅 Grafik</button></li>
-                <li class="menu-item"><button class="active" onclick="window.location.reload()">✍️ Zarządzaj grafikiem</button></li>
-                <li class="menu-item"><button class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button></li>
+                <li class="menu-item"><button onclick="window.location.href='tabor.html'">🚌 Tabor</button></li>
+                <li class="menu-item"><button onclick="otworzOpcje('GODZINY ZMIAN')">⏱️ Godziny zmian</button></li>
+                <li class="menu-item"><button onclick="window.location.href='sklep.html'">🛒 Sklep</button></li>
+                <li class="menu-item"><button onclick="otworzOpcje('RAPORTY')">📊 Raporty</button></li>
+                <li class="menu-item"><button onclick="otworzOpcje('ZGŁOSZENIA')">⚠️ Zgłoszenia</button></li>
+                <li class="menu-item"><button onclick="otworzOpcje('WNIOSKI')">📝 Wnioski</button></li>
+                <li class="menu-item" id="admin-menu-item">
+                    <button class="btn-admin active" onclick="window.location.reload()">✍️ Zarządzaj grafikiem</button>
+                </li>
+                <li class="menu-item">
+                    <button class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button>
+                </li>
             </ul>
         </aside>
 
         <main class="main-content">
-            <div class="header-section">
-                <h1>Panel Dyspozytorski — Wpisywanie Służb</h1>
-                <p style="color: #888; font-size: 14px;">Zalogowany jako uprawniony dyspozytor: <span id="admin-name" style="color: #ff9800; font-weight: bold;">...</span></p>
+            <div class="top-bar">
+                <div class="header-section">
+                    <h1>Zarządzanie grafikiem</h1>
+                    <p>Zalogowany jako: <span id="user-info">-</span> · Panel dyspozytorski vMZA Warszawa</p>
+                </div>
             </div>
 
-            <div class="admin-box">
-                <div class="form-group">
-                    <label>Wybierz kierowcę</label>
-                    <select id="select-kierowca"></select>
+            <section class="access-denied" id="accessDenied">
+                <h2>Brak dostępu do zarządzania grafikiem</h2>
+                <p>Ta sekcja jest dostępna wyłącznie dla dyspozytorów, kierowników/zastępców oraz zarządu vMZA Warszawa.</p>
+                <div>
+                    <button type="button" class="btn-secondary" onclick="window.location.href='grafik.html'">Wróć do grafiku</button>
+                </div>
+            </section>
+
+            <section class="manage-grid" id="managePanel">
+                <div class="card">
+                    <h3>Przypisz lub edytuj służbę</h3>
+
+                    <div class="field">
+                        <label for="driverSelect">Kierowca</label>
+                        <select id="driverSelect"></select>
+                    </div>
+
+                    <div class="driver-meta-box" id="driverMetaBox">-</div>
+
+                    <div class="field">
+                        <label for="dateInput">Data służby</label>
+                        <input type="date" id="dateInput">
+                    </div>
+
+                    <div class="field">
+                        <label for="shiftInput">Służba / Brygada / Uwagi</label>
+                        <input type="text" id="shiftInput" maxlength="60" placeholder="np. 122/1A, 509/2B, Rezerwa...">
+                    </div>
+
+                    <div class="presets">
+                        <button type="button" class="preset-btn" onclick="applyPreset('Rezerwa')">Rezerwa</button>
+                        <button type="button" class="preset-btn" onclick="applyPreset('Wolne')">Wolne</button>
+                        <button type="button" class="preset-btn" onclick="applyPreset('Urlop')">Urlop</button>
+                    </div>
+
+                    <div class="actions-row">
+                        <button type="button" class="btn-primary" id="saveShiftBtn">Zapisz w grafiku</button>
+                        <button type="button" class="btn-secondary" id="clearShiftBtn">Usuń wpis</button>
+                    </div>
+
+                    <div class="feedback-msg" id="feedbackMsg"></div>
                 </div>
 
-                <div class="form-group">
-                    <label>Dzień miesiąca</label>
-                    <select id="select-dzien"></select>
+                <div class="card">
+                    <h3>Przypisane służby w wybranym dniu</h3>
+                    <div class="overview-toolbar">
+                        <span id="dayOverviewLabel">-</span>
+                        <button type="button" class="mini-btn" id="showAllEntriesBtn">Pokaż wszystkie zapisane</button>
+                    </div>
+                    <div class="assigned-list" id="assignedList"></div>
                 </div>
-
-                <div class="form-group">
-                    <label>Wpisz służbę / status</label>
-                    <input type="text" id="input-sluzba" placeholder="np. 2/265, Zmiana A, Wolne, CH">
-                </div>
-
-                <button class="btn-save" onclick="zapiszSluzbe()">Zatwierdź i dodaj do grafiku</button>
-                <div class="status-msg" id="status-text"></div>
-            </div>
+            </section>
         </main>
     </div>
 
     <script>
-        // Blokada wejścia bez uprawnień
-        const user = localStorage.getItem("nick");
-        const uprawnieni = ["admin", "Ksawery", "Michał", "Maciek"];
-        if (!user || !uprawnieni.includes(user)) {
-            window.location.href = "grafik.html";
+        const user = (localStorage.getItem("nick") || "").trim();
+        if (!user) {
+            window.location.href = "index.html";
         } else {
-            document.getElementById("admin-name").innerText = user;
+            document.getElementById("user-info").innerText = user;
         }
 
-        // Dokładnie ta sama lista kierowców, co w grafiku
-        const kierowcy = [
-            "Ksawery (42069)", "Michał (57137)", "Adam (1111)", "Adam (57771)", "Damian (7902)",
-            "Dawid (50555)", "Dominik (2712)", "Elnur (47601)", "Jakub (23801)", "Jakub (37192)",
-            "Kamil (3617)", "Maciek (5355)", "Mikołaj (433)", "Miłosz (65420)", "Oskar (57123)",
-            "Sebastian (2347)", "Szymon (78102)", "Wojtek (57812)", "Xawery (56459)"
+        const KADRA = [
+            { nick: "Marek", id: "4767", role: "Prezes / Kierownik R-6 \"Płochocińska\" / Dyspozytor", canManage: true },
+            { nick: "xF3rfyx", id: "1132", role: "Członek zarządu / Egzaminator WORD", canManage: true },
+            { nick: "Ciu", id: "1483", role: "Kierowca R-1 \"Woronicza\", R-6 \"Płochocińska\"", canManage: false },
+            { nick: "MironPl2.0", id: "1515", role: "Kierowca R-1 \"Woronicza\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "Lean", id: "1777", role: "Kierownik firm ajencyjnych", canManage: true },
+            { nick: "antek.avi", id: "2075", role: "Zastępca kierownika R-1 \"Woronicza\" / Dyspozytor", canManage: true },
+            { nick: "Lotniczy_Kacper", id: "2139", role: "Kierownik R-2 \"Kleszczowa\" / Dyspozytor", canManage: true },
+            { nick: "thedevqpl", id: "2231", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "_mka_swiecie_", id: "2506", role: "Kierowca R-3 \"Ostrobramska\", firmy ajencyjne", canManage: false },
+            { nick: "MikolskiMKM", id: "2924", role: "Kierowca R-3 \"Ostrobramska\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "m4rcele3ekk", id: "3128", role: "Kierownik R-3 \"Ostrobramska\" / Dyspozytor", canManage: true },
+            { nick: "alxyzz_", id: "3249", role: "Zastępca kierownika R-4 \"Stalowa\" / Dyspozytor", canManage: true },
+            { nick: "szysz", id: "3266", role: "Zastępca kierownika R-3 \"Ostrobramska\" / Dyspozytor", canManage: true },
+            { nick: "koprek._18386", id: "4151", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "underthewater", id: "5213", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "El Macieslav", id: "5355", role: "Kierownik R-4 \"Stalowa\" / Dyspozytor", canManage: true },
+            { nick: "s2ybki_77", id: "5553", role: "Kierowca R-4 \"Stalowa\", R-6 \"Płochocińska\"", canManage: false },
+            { nick: "zviko", id: "5624", role: "Kierownik R-1 \"Woronicza\" / Dyspozytor", canManage: true },
+            { nick: "wojtekxrr", id: "6151", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "rolnik1312", id: "6651", role: "Kierowca R-2 \"Kleszczowa\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "ftszz", id: "6767", role: "Kierowca R-2 \"Kleszczowa\", firmy ajencyjne", canManage: false },
+            { nick: "vtsf", id: "", role: "Zastępca kierownika R-2 \"Kleszczowa\" / Dyspozytor", canManage: true }
         ];
 
-        // Generowanie listy kierowców w formularzu
-        const selectKierowca = document.getElementById("select-kierowca");
-        kierowcy.forEach(k => {
-            let opt = document.createElement("option");
-            opt.value = k;
-            opt.innerText = k;
-            selectKierowca.appendChild(opt);
-        });
+        const currentMember = KADRA.find((m) => m.nick.toLowerCase() === user.toLowerCase());
+        const hasAccess = user.toLowerCase() === "admin" || Boolean(currentMember && currentMember.canManage);
 
-        // Generowanie dni na podstawie aktualnego miesiąca
-        const teraz = new Date();
-        const liczbaDni = new Date(teraz.getFullYear(), teraz.getMonth() + 1, 0).getDate();
-        const selectDzien = document.getElementById("select-dzien");
+        const accessDeniedEl = document.getElementById("accessDenied");
+        const managePanelEl = document.getElementById("managePanel");
 
-        for (let i = 1; i <= liczbaDni; i++) {
-            let opt = document.createElement("option");
-            opt.value = i;
-            opt.innerText = `Dzień ${i}`;
-            selectDzien.appendChild(opt);
+        if (!hasAccess) {
+            accessDeniedEl.style.display = "flex";
+            managePanelEl.style.display = "none";
         }
 
-        // Zapisywanie danych do bazy
-        function zapiszSluzbe() {
-            const kierowca = document.getElementById("select-kierowca").value;
-            const dzien = document.getElementById("select-dzien").value;
-            const sluzba = document.getElementById("input-sluzba").value.trim();
-            const statusText = document.getElementById("status-text");
+        function otworzOpcje(nazwa) {
+            alert(`Opcja "${nazwa}" jest obecnie w przygotowaniu.`);
+        }
 
-            // Pobieramy istniejący grafik lub tworzymy nowy obiekt
-            let bazaGrafiku = JSON.parse(localStorage.getItem("baza_grafiku")) || {};
+        function formatIsoDate(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, "0");
+            const d = String(date.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
 
-            // Tworzymy klucz dla unikalnego zapisu: Kierowca_Dzien
-            const klucz = `${kierowca}_${dzien}`;
+        const driverSelect = document.getElementById("driverSelect");
+        const dateInput = document.getElementById("dateInput");
+        const shiftInput = document.getElementById("shiftInput");
+        const driverMetaBox = document.getElementById("driverMetaBox");
+        const feedbackMsg = document.getElementById("feedbackMsg");
+        const assignedList = document.getElementById("assignedList");
+        const dayOverviewLabel = document.getElementById("dayOverviewLabel");
 
-            if (sluzba === "") {
-                delete bazaGrafiku[klucz]; // Jeśli pole puste, usuwamy wpis
-            } else {
-                bazaGrafiku[klucz] = sluzba;
+        let showAllSaved = false;
+
+        driverSelect.innerHTML = KADRA.map((m) => {
+            const nrPart = m.id ? ` (${m.id})` : "";
+            return `<option value="${m.nick}">${m.nick}${nrPart}</option>`;
+        }).join("");
+
+        dateInput.value = formatIsoDate(new Date());
+
+        function getScheduleDb() {
+            return JSON.parse(localStorage.getItem("baza_grafiku")) || {};
+        }
+
+        function saveScheduleDb(db) {
+            localStorage.setItem("baza_grafiku", JSON.stringify(db));
+        }
+
+        function showFeedback(text, type = "ok") {
+            feedbackMsg.textContent = text;
+            feedbackMsg.className = `feedback-msg ${type}`;
+        }
+
+        function updateDriverMetaAndShift() {
+            const nick = driverSelect.value;
+            const member = KADRA.find((m) => m.nick === nick);
+            if (member) {
+                driverMetaBox.textContent = `${member.role}${member.id ? ` · Nr służbowy: ${member.id}` : ""}`;
             }
 
-            localStorage.setItem("baza_grafiku", JSON.stringify(bazaGrafiku));
-
-            // Informacja o sukcesie
-            statusText.style.display = "block";
-            statusText.style.color = "#4caf50";
-            statusText.innerText = `Pomyślnie zapisano służbę dla: ${kierowca} na dzień ${dzien}!`;
-            
-            // Wyczyszczenie pola tekstowego po zapisie
-            document.getElementById("input-sluzba").value = "";
-
-            setTimeout(() => { statusText.style.display = "none"; }, 4000);
+            const isoDate = dateInput.value;
+            const db = getScheduleDb();
+            const key = `${nick}_${isoDate}`;
+            shiftInput.value = db[key] || "";
         }
+
+        function applyPreset(val) {
+            shiftInput.value = val;
+            shiftInput.focus();
+        }
+
+        document.getElementById("saveShiftBtn").addEventListener("click", () => {
+            const nick = driverSelect.value;
+            const isoDate = dateInput.value;
+            const shift = shiftInput.value.trim();
+
+            if (!isoDate) {
+                showFeedback("Wybierz poprawną datę służby.", "warn");
+                return;
+            }
+
+            const db = getScheduleDb();
+            const key = `${nick}_${isoDate}`;
+
+            if (!shift) {
+                delete db[key];
+                saveScheduleDb(db);
+                showFeedback(`Usunięto wpis dla ${nick} (${isoDate}).`, "ok");
+            } else {
+                db[key] = shift;
+                saveScheduleDb(db);
+                showFeedback(`Zapisano służbę "${shift}" dla ${nick} (${isoDate}).`, "ok");
+            }
+
+            renderAssignedList();
+        });
+
+        document.getElementById("clearShiftBtn").addEventListener("click", () => {
+            const nick = driverSelect.value;
+            const isoDate = dateInput.value;
+            if (!isoDate) return;
+
+            const db = getScheduleDb();
+            const key = `${nick}_${isoDate}`;
+            delete db[key];
+            saveScheduleDb(db);
+            shiftInput.value = "";
+            showFeedback(`Wyczyszczono służbę dla ${nick} (${isoDate}).`, "ok");
+            renderAssignedList();
+        });
+
+        document.getElementById("showAllEntriesBtn").addEventListener("click", (e) => {
+            showAllSaved = !showAllSaved;
+            e.target.textContent = showAllSaved ? "Pokaż tylko wybrany dzień" : "Pokaż wszystkie zapisane";
+            renderAssignedList();
+        });
+
+        function quickEdit(nick, isoDate, currentShift) {
+            driverSelect.value = nick;
+            dateInput.value = isoDate;
+            shiftInput.value = currentShift;
+            updateDriverMetaAndShift();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function quickDelete(key) {
+            const db = getScheduleDb();
+            delete db[key];
+            saveScheduleDb(db);
+            updateDriverMetaAndShift();
+            renderAssignedList();
+            showFeedback("Usunięto wpis z grafiku.", "ok");
+        }
+
+        function renderAssignedList() {
+            const db = getScheduleDb();
+            const selectedDate = dateInput.value;
+            dayOverviewLabel.textContent = showAllSaved
+                ? "Wszystkie aktywne wpisy w bazie"
+                : `Data: ${selectedDate || "-"}`;
+
+            const entries = Object.entries(db)
+                .filter(([, val]) => Boolean(val && String(val).trim()))
+                .map(([key, val]) => {
+                    const lastUnderscore = key.lastIndexOf("_");
+                    const nick = lastUnderscore > -1 ? key.slice(0, lastUnderscore) : key;
+                    const datePart = lastUnderscore > -1 ? key.slice(lastUnderscore + 1) : "-";
+                    return { key, nick, datePart, shift: String(val).trim() };
+                })
+                .filter((item) => showAllSaved || item.datePart === selectedDate);
+
+            if (!entries.length) {
+                assignedList.innerHTML = `<div class="empty-state">Brak zapisanych służb dla tego filtra.</div>`;
+                return;
+            }
+
+            assignedList.innerHTML = entries.map((item) => {
+                const safeShift = item.shift.replace(/'/g, "\\'");
+                return `
+                    <div class="assigned-row">
+                        <div class="assigned-main">
+                            <span class="assigned-driver">${item.nick}</span>
+                            <span class="assigned-date">${item.datePart}</span>
+                        </div>
+                        <div class="assigned-right">
+                            <span class="shift-badge">${item.shift}</span>
+                            <button type="button" class="mini-btn" onclick="quickEdit('${item.nick}', '${item.datePart}', '${safeShift}')">Edytuj</button>
+                            <button type="button" class="mini-btn del" onclick="quickDelete('${item.key}')">Usuń</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        driverSelect.addEventListener("change", updateDriverMetaAndShift);
+        dateInput.addEventListener("change", () => {
+            updateDriverMetaAndShift();
+            renderAssignedList();
+        });
+
+        // Menu mobilne
+        const sidebar = document.getElementById("sidebar");
+        const menuToggle = document.getElementById("menuToggle");
+        const backdrop = document.getElementById("sidebarBackdrop");
+
+        function setSidebar(open) {
+            sidebar.classList.toggle("open", open);
+            backdrop.classList.toggle("open", open);
+        }
+
+        menuToggle.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
+        backdrop.addEventListener("click", () => setSidebar(false));
+        sidebar.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => setSidebar(false));
+        });
+
+        updateDriverMetaAndShift();
+        renderAssignedList();
     </script>
 </body>
 </html>
