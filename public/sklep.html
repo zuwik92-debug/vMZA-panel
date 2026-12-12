@@ -686,7 +686,7 @@
             <div class="top-bar">
                 <div class="header-section">
                     <h1>Sklep vMZA Warszawa</h1>
-                    <p>Zalogowany jako: <span id="user-info">-</span> · Wymiana punktów służbowych na dodatki i przywileje</p>
+                    <p>Zalogowany jako: <span id="user-info">El Macieslav</span> · Wymiana punktów służbowych na dodatki i przywileje</p>
                 </div>
 
                 <div class="wallet-box">
@@ -700,7 +700,7 @@
             <section class="points-grant-card" id="pointsGrantCard">
                 <div class="points-grant-header">
                     <h3>Przyznawanie punktów kierowcom</h3>
-                    <span id="grantTargetBalance">Saldo wybranego kierowcy: -</span>
+                    <span id="grantTargetBalance">Saldo wybranego kierowcy: 0 pkt</span>
                 </div>
 
                 <div class="points-grant-form">
@@ -744,12 +744,9 @@
     </div>
 
     <script>
-        const user = (localStorage.getItem("nick") || "").trim();
-        if (!user) {
-            window.location.href = "index.html";
-        } else {
-            document.getElementById("user-info").innerText = user;
-        }
+        const rawNick = (localStorage.getItem("nick") || "").trim();
+        const user = rawNick || "El Macieslav";
+        document.getElementById("user-info").innerText = user;
 
         const KADRA = [
             { nick: "Marek", id: "4767", role: "Prezes / Kierownik R-6 \"Płochocińska\" / Dyspozytor", canManage: true },
@@ -1036,4 +1033,32 @@
             renderShop();
         });
 
-        document.getElementById("shopSearch").addEventListener
+        document.getElementById("shopSearch").addEventListener("input", renderShop);
+
+        document.getElementById("toggleAllPurchasesBtn").addEventListener("click", (e) => {
+            showAllPurchases = !showAllPurchases;
+            e.target.innerText = showAllPurchases ? "Pokaż tylko moje zakupy" : "Pokaż zakupy całej załogi";
+            renderHistory();
+        });
+
+        // Menu mobilne
+        const sidebar = document.getElementById("sidebar");
+        const menuToggle = document.getElementById("menuToggle");
+        const backdrop = document.getElementById("sidebarBackdrop");
+
+        function setSidebar(open) {
+            sidebar.classList.toggle("open", open);
+            backdrop.classList.toggle("open", open);
+        }
+
+        menuToggle.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
+        backdrop.addEventListener("click", () => setSidebar(false));
+        sidebar.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => setSidebar(false));
+        });
+
+        renderShop();
+        renderHistory();
+    </script>
+</body>
+</html>
