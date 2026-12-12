@@ -3,240 +3,889 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sklep VMZA WARSZAWA</title>
+    <title>Sklep Kierowcy - vMZA Warszawa</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-        body, html { height: 100vh; width: 100vw; overflow: hidden; background-color: #121212; color: #fff; }
-        
-        .app-container { display: flex; height: 100vh; }
-        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0e0e0e;
+            color: #f2f2f2;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Menu mobilne */
+        .mobile-header {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #161616;
+            border-bottom: 1px solid #252525;
+            padding: 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .mobile-brand {
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .mobile-brand span {
+            color: #e53935;
+        }
+
+        .menu-toggle {
+            background-color: #232323;
+            color: #f2f2f2;
+            border: 1px solid #353535;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 14px;
+            min-height: 40px;
+            cursor: pointer;
+        }
+
+        .menu-toggle:hover {
+            background-color: #2e2e2e;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 95;
+        }
+
+        .sidebar-backdrop.open {
+            display: block;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
         /* Panel boczny */
-        .sidebar { width: 260px; background-color: #161616; padding: 30px 20px; display: flex; flex-direction: column; gap: 30px; border-right: 1px solid #222; flex-shrink: 0; overflow-y: auto; }
-        .sidebar h2 { font-size: 26px; font-weight: bold; color: #fff; letter-spacing: 1px; }
-        .menu-list { display: flex; flex-direction: column; gap: 12px; list-style: none; }
-        .menu-item button { width: 100%; background-color: #2a2a2a; color: #fff; border: none; padding: 12px 15px; text-align: left; border-radius: 4px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 10px; transition: background 0.2s; }
-        .menu-item button:hover { background-color: #333; }
-        .menu-item button.active { background-color: #3a3a3a; border-left: 4px solid #007acc; padding-left: 11px; }
-        
-        .btn-admin { border-left: 4px solid #ff9800 !important; background-color: #2e2416 !important; color: #ff9800 !important; display: none; }
-        .btn-admin:hover { background-color: #42331f !important; }
-        .btn-logout { background-color: #4a2323 !important; }
-        .btn-logout:hover { background-color: #632d2d !important; }
+        .sidebar {
+            width: 248px;
+            background-color: #151515;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            border-right: 1px solid #242424;
+            flex-shrink: 0;
+            z-index: 100;
+            transition: transform 0.2s ease;
+        }
+
+        .sidebar h2 {
+            font-size: 23px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .sidebar h2 span {
+            color: #e53935;
+            font-size: 11px;
+            display: block;
+            letter-spacing: 2px;
+            margin-top: 2px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            list-style: none;
+        }
+
+        .menu-item button {
+            width: 100%;
+            min-height: 42px;
+            background-color: #212121;
+            color: #ececec;
+            border: 1px solid #2b2b2b;
+            padding: 9px 13px;
+            text-align: left;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .menu-item button:hover {
+            background-color: #2b2b2b;
+        }
+
+        .menu-item button.active {
+            background-color: #291818;
+            border-color: #d32f2f;
+            border-left: 3px solid #d32f2f;
+        }
+
+        .btn-admin {
+            border-left: 3px solid #f59e0b !important;
+            background-color: #261e12 !important;
+            color: #fbbf24 !important;
+            display: none !important;
+        }
+
+        .btn-admin.visible {
+            display: flex !important;
+        }
+
+        .btn-admin:hover {
+            background-color: #342918 !important;
+        }
+
+        .btn-logout {
+            background-color: #3c1d1d !important;
+            border-color: #552828 !important;
+            margin-top: 6px;
+        }
+
+        .btn-logout:hover {
+            background-color: #522424 !important;
+        }
 
         /* Główna sekcja */
-        .main-content { flex-grow: 1; background-color: #0c0c0c; display: flex; flex-direction: column; overflow: hidden; }
-        
-        /* Górny panel informacyjny */
-        .top-badge-bar { background-color: #080808; width: 100%; padding: 15px; display: flex; justify-content: center; align-items: center; gap: 8px; border-bottom: 1px solid #1a1a1a; }
-        .badge { padding: 6px 14px; font-weight: bold; font-size: 13px; border-radius: 4px; text-align: center; min-width: 60px; }
-        .badge-blue { background-color: #007acc; color: #fff; }
-        .badge-gray { background-color: #3a3a3a; color: #ccc; }
-        .badge-green { background-color: #008000; color: #fff; }
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            background-color: #0e0e0e;
+            padding: 26px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
 
-        /* Wewnętrzny kontener sklepu */
-        .shop-wrapper { padding: 25px; display: flex; flex-direction: column; gap: 20px; flex-grow: 1; overflow-y: auto; }
-        
-        .shop-title-bar { background-color: #161616; border: 1px solid #222; padding: 12px 20px; border-radius: 4px; font-size: 14px; font-weight: bold; color: #fff; display: flex; justify-content: space-between; align-items: center; }
-        
-        .btn-back { background-color: #2a2a2a; border: 1px solid #444; color: #fff; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: background 0.2s; }
-        .btn-back:hover { background-color: #3a3a3a; }
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #222;
+        }
 
-        /* Widoki sekcji */
-        .shop-view { display: none; }
-        .shop-view.active { display: block; }
+        .header-section h1 {
+            font-size: clamp(21px, 2.6vw, 26px);
+            margin-bottom: 4px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
 
-        /* Siatka kategorii głównych */
-        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
-        
-        .category-card { position: relative; height: 320px; border: 1px solid #222; border-radius: 4px; overflow: hidden; cursor: pointer; background-size: cover; background-position: center; background-color: #1a1a1a; transition: transform 0.2s, border-color 0.2s; }
-        .category-card:hover { transform: translateY(-2px); border-color: #007acc; }
-        
-        /* Dynamiczne tła - zabezpieczone przed formatami .png/.jpg */
-        .card-maps { background-image: url('mapa_tlo.png'); }
-        .card-vehicles { background-image: url('pojazdy_tlo.png'), url('pojazdy_tlo.jpg'); }
-        
-        /* Czerwony pas na dole kafelek */
-        .category-info-bar { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(163, 18, 18, 0.9); padding: 15px 20px; display: flex; align-items: center; height: 75px; border-top: 1px solid rgba(255,255,255,0.1); }
-        .category-title { font-size: 32px; font-weight: bold; color: #ffcc00; text-shadow: 2px 2px 3px rgba(0,0,0,0.8); letter-spacing: 0.5px; }
+        .header-section p {
+            color: #969696;
+            font-size: 13px;
+        }
 
-        /* Siatka z listą produktów do kupienia */
-        .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; padding-top: 5px; }
-        
-        .product-card { background-color: #161616; border: 1px solid #222; border-radius: 6px; padding: 20px; display: flex; flex-direction: column; gap: 12px; justify-content: space-between; }
-        .product-card:hover { border-color: #333; }
-        
-        .product-name { font-size: 18px; font-weight: bold; color: #ff9800; border-bottom: 1px solid #222; padding-bottom: 8px; }
-        .product-details { font-size: 13px; color: #ccc; line-height: 1.4; }
-        .product-details span { color: #888; font-weight: bold; }
-        
-        .product-price-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; }
-        .product-price { font-size: 15px; font-weight: bold; color: #00ff00; }
-        
-        .btn-buy { background-color: #007acc; color: #fff; border: none; padding: 8px 16px; font-size: 13px; font-weight: bold; border-radius: 4px; cursor: pointer; transition: background 0.2s; }
-        .btn-buy:hover { background-color: #0098ff; }
-        .btn-buy.owned { background-color: #1e4620 !important; color: #00ff00 !important; cursor: default; border: 1px solid #2e6931; }
+        .header-section p span {
+            color: #ef5350;
+            font-weight: 600;
+        }
+
+        .wallet-box {
+            background: #151515;
+            border: 1px solid #2a2a2a;
+            border-left: 3px solid #d32f2f;
+            border-radius: 4px;
+            padding: 9px 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .wallet-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #9a9a9a;
+        }
+
+        .wallet-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .wallet-value span {
+            color: #ef5350;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Pasek filtrów */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-btn {
+            background: #161616;
+            border: 1px solid #2a2a2a;
+            color: #b5b5b5;
+            border-radius: 4px;
+            padding: 7px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .filter-btn:hover {
+            background: #202020;
+            color: #fff;
+        }
+
+        .filter-btn.active {
+            background: #d32f2f;
+            border-color: #d32f2f;
+            color: #fff;
+        }
+
+        .search-input {
+            background: #181818;
+            border: 1px solid #303030;
+            color: #fff;
+            border-radius: 4px;
+            padding: 7px 11px;
+            font-size: 13px;
+            min-width: 230px;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: #d32f2f;
+        }
+
+        .feedback-banner {
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .feedback-banner.ok {
+            display: block;
+            background: rgba(46, 125, 50, 0.2);
+            border: 1px solid rgba(76, 175, 80, 0.45);
+            color: #a5d6a7;
+        }
+
+        .feedback-banner.warn {
+            display: block;
+            background: rgba(211, 47, 47, 0.2);
+            border: 1px solid rgba(239, 83, 80, 0.45);
+            color: #ff8a80;
+        }
+
+        /* Siatka przedmiotów w sklepie */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .shop-card {
+            background: #151515;
+            border: 1px solid #252525;
+            border-radius: 5px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: border-color 0.15s;
+        }
+
+        .shop-card:hover {
+            border-color: #3a3a3a;
+        }
+
+        .shop-card-top {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .shop-cat {
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            background: #202020;
+            border: 1px solid #2e2e2e;
+            color: #a8a8a8;
+        }
+
+        .shop-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .shop-desc {
+            font-size: 13px;
+            color: #9e9e9e;
+            line-height: 1.45;
+        }
+
+        .shop-card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid #222;
+        }
+
+        .shop-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: #ff7575;
+        }
+
+        .btn-buy {
+            background: #d32f2f;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 13px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .btn-buy:hover {
+            background: #b71c1c;
+        }
+
+        .btn-buy:disabled {
+            background: #262626;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        /* Historia zakupów */
+        .history-section {
+            background: #151515;
+            border: 1px solid #252525;
+            border-radius: 5px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .history-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #242424;
+        }
+
+        .history-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f0f0f0;
+        }
+
+        .history-toggle-btn {
+            background: #222;
+            border: 1px solid #333;
+            color: #d8d8d8;
+            border-radius: 4px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: none;
+        }
+
+        .history-toggle-btn.visible {
+            display: inline-block;
+        }
+
+        .history-toggle-btn:hover {
+            background: #2c2c2c;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-row {
+            background: #1a1a1a;
+            border: 1px solid #262626;
+            border-radius: 4px;
+            padding: 10px 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .history-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .history-meta {
+            font-size: 12px;
+            color: #909090;
+            margin-top: 2px;
+        }
+
+        .history-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .history-cost {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 3px;
+            background: rgba(211, 47, 47, 0.2);
+            border: 1px solid rgba(211, 47, 47, 0.45);
+            color: #ff7575;
+        }
+
+        .mini-btn {
+            background: #242424;
+            border: 1px solid #353535;
+            color: #ddd;
+            border-radius: 3px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover {
+            background: #4a1d1d;
+            border-color: #7a2929;
+            color: #ff8a80;
+        }
+
+        .empty-state {
+            font-size: 13px;
+            color: #888;
+            padding: 6px 0;
+        }
+
+        @media (max-width: 1120px) {
+            .shop-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-header {
+                display: flex;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 265px;
+                max-width: 82vw;
+                height: 100vh;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 18px rgba(0, 0, 0, 0.7);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                padding: 16px;
+                gap: 14px;
+            }
+
+            .shop-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-input {
+                width: 100%;
+                min-width: 0;
+            }
+        }
     </style>
 </head>
 <body>
+    <header class="mobile-header">
+        <span class="mobile-brand">VMZA <span>WARSZAWA</span></span>
+        <button type="button" class="menu-toggle" id="menuToggle">Menu</button>
+    </header>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <div class="app-container">
-        <aside class="sidebar">
-            <h2>VMZA</h2>
+        <aside class="sidebar" id="sidebar">
+            <h2>VMZA <span>WARSZAWA</span></h2>
             <ul class="menu-list">
                 <li class="menu-item"><button onclick="window.location.href='panel.html'">🏠 Strona główna</button></li>
                 <li class="menu-item"><button onclick="window.location.href='grafik.html'">📅 Grafik</button></li>
                 <li class="menu-item"><button onclick="window.location.href='tabor.html'">🚌 Tabor</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('GODZINY ZMIAN')">⏱️ Godziny zmian</button></li>
-                
                 <li class="menu-item"><button class="active" onclick="window.location.reload()">🛒 Sklep</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('RAPORTY')">📊 Raporty</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('ZGŁOSZENIA')">⚠️ Zgłoszenia</button></li>
                 <li class="menu-item"><button onclick="otworzOpcje('WNIOSKI')">📝 Wnioski</button></li>
-                
-                <li class="menu-item" id="admin-menu-item"><button class="btn-admin" onclick="window.location.href='zarzadzaj.html'">✍️ Zarządzaj grafikiem</button></li>
-                
-                <li class="menu-item"><button class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button></li>
+                <li class="menu-item" id="admin-menu-item">
+                    <button class="btn-admin" id="btnAdmin" onclick="window.location.href='zarzadzaj.html'">✍️ Zarządzaj grafikiem</button>
+                </li>
+                <li class="menu-item">
+                    <button class="btn-logout" onclick="localStorage.removeItem('nick'); window.location.href='index.html'">🚪 Wyloguj</button>
+                </li>
             </ul>
         </aside>
 
         <main class="main-content">
-            <!-- Górny pasek informacyjny -->
-            <div class="top-badge-bar">
-                <div class="badge badge-blue" id="user-badge">Kierowca</div>
-                <div class="badge badge-gray">Kłosok Szczecin</div>
-                <div class="badge badge-green" id="points-badge">0 PKT</div>
-            </div>
-
-            <div class="shop-wrapper">
-                <div class="shop-title-bar">
-                    <span id="shop-title-text">Sklep</span>
-                    <button class="btn-back" id="btn-back-el" style="display: none;" onclick="pokazMenuGlowne()">⬅️ Powrót</button>
+            <div class="top-bar">
+                <div class="header-section">
+                    <h1>Sklep vMZA Warszawa</h1>
+                    <p>Zalogowany jako: <span id="user-info">-</span> · Wymiana punktów służbowych na dodatki i przywileje</p>
                 </div>
-                
-                <!-- WIDOK 1: GŁÓWNE KATEGORIE SKLEPU -->
-                <div id="view-categories" class="shop-view active">
-                    <div class="category-grid">
-                        <div class="category-card card-maps" onclick="otworzKategorie('Mapy')">
-                            <div class="category-info-bar">
-                                <div class="category-title">Mapy</div>
-                            </div>
-                        </div>
-                        <div class="category-card card-vehicles" onclick="otworzKategorie('Pojazdy')">
-                            <div class="category-info-bar">
-                                <div class="category-title">Pojazdy</div>
-                            </div>
-                        </div>
+
+                <div class="wallet-box">
+                    <div>
+                        <div class="wallet-label">Twoje saldo</div>
+                        <div class="wallet-value"><span id="pointsBalance" style="color:#fff;font-size:18px;">0</span> <span>pkt</span></div>
                     </div>
                 </div>
-
-                <!-- WIDOK 2: PRZEGLĄDANIE PRZEDMIOTÓW Z KATEGORII -->
-                <div id="view-items" class="shop-view">
-                    <div class="items-grid" id="items-container"></div>
-                </div>
             </div>
+
+            <div class="toolbar">
+                <div class="filter-tabs" id="filterTabs">
+                    <button type="button" class="filter-btn active" data-cat="Wszystkie">Wszystkie</button>
+                    <button type="button" class="filter-btn" data-cat="Dyspozytornia">Dyspozytornia</button>
+                    <button type="button" class="filter-btn" data-cat="Tabor">Tabor</button>
+                    <button type="button" class="filter-btn" data-cat="Profil">Profil i rangi</button>
+                </div>
+
+                <input type="text" class="search-input" id="shopSearch" placeholder="Szukaj w sklepie...">
+            </div>
+
+            <div class="feedback-banner" id="shopFeedback"></div>
+
+            <section class="shop-grid" id="shopGrid"></section>
+
+            <section class="history-section">
+                <div class="history-header">
+                    <h3 id="historyHeading">Twoje zrealizowane zakupy</h3>
+                    <button type="button" class="history-toggle-btn" id="toggleAllPurchasesBtn">Pokaż zakupy całej załogi</button>
+                </div>
+                <div class="history-list" id="historyList"></div>
+            </section>
         </main>
     </div>
 
     <script>
-        const user = localStorage.getItem("nick");
-        if (!user) { window.location.href = "index.html"; }
-
-        if (user === "admin" || user === "Ksawery" || user === "Michał" || user === "Maciek") {
-            document.querySelector(".btn-admin").style.display = "flex";
-        }
-
-        // Baza punktów kierowcy
-        let punktyKlucz = `punkty_${user}`;
-        if (user === "admin") {
-            localStorage.setItem(punktyKlucz, "10000");
+        const user = (localStorage.getItem("nick") || "").trim();
+        if (!user) {
+            window.location.href = "index.html";
         } else {
-            if (localStorage.getItem(punktyKlucz) === null) {
-                localStorage.setItem(punktyKlucz, "0");
-            }
+            document.getElementById("user-info").innerText = user;
         }
 
-        function odswiezPunkty() {
-            document.getElementById("user-badge").innerText = user;
-            document.getElementById("points-badge").innerText = `${localStorage.getItem(punktyKlucz)} PKT`;
-        }
-        odswiezPunkty();
+        const KADRA = [
+            { nick: "Marek", id: "4767", role: "Prezes / Kierownik R-6 \"Płochocińska\" / Dyspozytor", canManage: true },
+            { nick: "xF3rfyx", id: "1132", role: "Członek zarządu / Egzaminator WORD", canManage: true },
+            { nick: "Ciu", id: "1483", role: "Kierowca R-1 \"Woronicza\", R-6 \"Płochocińska\"", canManage: false },
+            { nick: "MironPl2.0", id: "1515", role: "Kierowca R-1 \"Woronicza\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "Lean", id: "1777", role: "Kierownik firm ajencyjnych", canManage: true },
+            { nick: "antek.avi", id: "2075", role: "Zastępca kierownika R-1 \"Woronicza\" / Dyspozytor", canManage: true },
+            { nick: "Lotniczy_Kacper", id: "2139", role: "Kierownik R-2 \"Kleszczowa\" / Dyspozytor", canManage: true },
+            { nick: "thedevqpl", id: "2231", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "_mka_swiecie_", id: "2506", role: "Kierowca R-3 \"Ostrobramska\", firmy ajencyjne", canManage: false },
+            { nick: "MikolskiMKM", id: "2924", role: "Kierowca R-3 \"Ostrobramska\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "m4rcele3ekk", id: "3128", role: "Kierownik R-3 \"Ostrobramska\" / Dyspozytor", canManage: true },
+            { nick: "alxyzz_", id: "3249", role: "Zastępca kierownika R-4 \"Stalowa\" / Dyspozytor", canManage: true },
+            { nick: "szysz", id: "3266", role: "Zastępca kierownika R-3 \"Ostrobramska\" / Dyspozytor", canManage: true },
+            { nick: "koprek._18386", id: "4151", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "underthewater", id: "5213", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "El Macieslav", id: "5355", role: "Kierownik R-4 \"Stalowa\" / Dyspozytor", canManage: true },
+            { nick: "s2ybki_77", id: "5553", role: "Kierowca R-4 \"Stalowa\", R-6 \"Płochocińska\"", canManage: false },
+            { nick: "zviko", id: "5624", role: "Kierownik R-1 \"Woronicza\" / Dyspozytor", canManage: true },
+            { nick: "wojtekxrr", id: "6151", role: "Kierowca R-1 \"Woronicza\", firmy ajencyjne", canManage: false },
+            { nick: "rolnik1312", id: "6651", role: "Kierowca R-2 \"Kleszczowa\", R-4 \"Stalowa\"", canManage: false },
+            { nick: "ftszz", id: "6767", role: "Kierowca R-2 \"Kleszczowa\", firmy ajencyjne", canManage: false },
+            { nick: "vtsf", id: "", role: "Zastępca kierownika R-2 \"Kleszczowa\" / Dyspozytor", canManage: true }
+        ];
 
-        // --- BAZA PRZEDMIOTÓW W SKLEPIE ---
-        const bazaSklepu = {
-            "Mapy": [
-                { id: "map_szczecin", nazwa: "Szczecin", opis: "Wersja mapy: Godksawis 3.00.00. Zawiera pełną paczkę linii miejskich i podmiejskich przedsiębiorstwa.", cena: 2500 }
-            ],
-            "Pojazdy": [
-                { id: "bus_sol12", nazwa: "Solaris Urbino III 12m", opis: "Standardowy autobus miejski o długości 12 metrów. Wyposażenie: Pulpit ACTIA / MOKI E6.", cena: 1500 },
-                { id: "bus_sol15", nazwa: "Solaris Urbino III 15m", opis: "Trzyosiowy autobus wielkopojemny. Doskonały na linie o średnim obciążeniu.", cena: 2200 },
-                { id: "bus_sol18", nazwa: "Solaris Urbino III 18m", opis: "Przegubowy flagowiec floty VMPK. Maksymalna pojemność pasażerska.", cena: 3000 }
-            ]
-        };
+        const currentMember = KADRA.find((m) => m.nick.toLowerCase() === user.toLowerCase());
+        const isManager = user.toLowerCase() === "admin" || Boolean(currentMember && currentMember.canManage);
 
-        function otworzKategorie(kategoria) {
-            document.getElementById("shop-title-text").innerText = `Sklep ➔ ${kategoria}`;
-            document.getElementById("btn-back-el").style.display = "block";
-            
-            document.getElementById("view-categories").classList.remove("active");
-            document.getElementById("view-items").classList.add("active");
-            
-            const container = document.getElementById("items-container");
-            container.innerHTML = "";
-            
-            const produkty = bazaSklepu[kategoria] || [];
-            
-            produkty.forEach(prod => {
-                let zakupionyKlucz = `zakup_${user}_${prod.id}`;
-                let czyPosiada = localStorage.getItem(zakupionyKlucz) === "true";
-                
-                let przyciskHTML = czyPosiada 
-                    ? `<button class="btn-buy owned">✓ Posiadane</button>`
-                    : `<button class="btn-buy" onclick="kupPrzedmiot('${prod.id}', ${prod.cena}, '${kategoria}')">Kupuję</button>`;
-
-                container.innerHTML += `
-                    <div class="product-card">
-                        <div>
-                            <div class="product-name">${prod.nazwa}</div>
-                            <div class="product-details">
-                                <span>Opis:</span> ${prod.opis}
-                            </div>
-                        </div>
-                        <div class="product-price-bar">
-                            <div class="product-price">${prod.cena} PKT</div>
-                            ${przyciskHTML}
-                        </div>
-                    </div>
-                `;
-            });
-        }
-
-        function kupPrzedmiot(id, cena, kategoria) {
-            let aktualnePunkty = parseInt(localStorage.getItem(punktyKlucz) || "0");
-            
-            if (aktualnePunkty < cena) {
-                alert(`Nie masz wystarczającej ilości punktów! Brakuje Ci ${cena - aktualnePunkty} PKT.`);
-                return;
-            }
-            
-            if (confirm(`Czy na pewno chcesz kupić ten przedmiot za ${cena} PKT?`)) {
-                localStorage.setItem(punktyKlucz, (aktualnePunkty - cena).toString());
-                localStorage.setItem(`zakup_${user}_${id}`, "true");
-                
-                alert("Zakup zakończony sukcesem! Przedmiot został przypisany do Twojego konta.");
-                odswiezPunkty();
-                otworzKategorie(kategoria);
-            }
-        }
-
-        function pokazMenuGlowne() {
-            document.getElementById("shop-title-text").innerText = "Sklep";
-            document.getElementById("btn-back-el").style.display = "none";
-            document.getElementById("view-items").classList.remove("active");
-            document.getElementById("view-categories").classList.add("active");
+        if (isManager) {
+            document.getElementById("btnAdmin").classList.add("visible");
+            document.getElementById("toggleAllPurchasesBtn").classList.add("visible");
         }
 
         function otworzOpcje(nazwa) {
             alert(`Opcja "${nazwa}" jest obecnie w przygotowaniu.`);
         }
+
+        const OFERTA_SKLEPU = [
+            {
+                id: "wybor_wozu",
+                category: "Dyspozytornia",
+                title: "Wybór konkretnego wozu na zmianę",
+                desc: "Jednorazowe wskazanie numeru taborowego z dostępnej puli zajezdni przed wystawieniem grafiku.",
+                price: 60
+            },
+            {
+                id: "wybor_linii",
+                category: "Dyspozytornia",
+                title: "Preferowana linia / brygada",
+                desc: "Pierwszeństwo przydziału wybranej linii dziennej lub nocnej w najbliższym rozpisaniu służb.",
+                price: 80
+            },
+            {
+                id: "wolne_na_zadanie",
+                category: "Dyspozytornia",
+                title: "Dzień wolny na żądanie",
+                desc: "Szybkie zdjęcie zaplanowanej służby bez wpływu na frekwencję tygodniową.",
+                price: 100
+            },
+            {
+                id: "woz_staly",
+                category: "Tabor",
+                title: "Przydział stałego wozu (7 dni)",
+                desc: "Rezerwacja jednego egzemplarza z macierzystej zajezdni na wszystkie Twoje zmiany przez pełny tydzień.",
+                price: 180
+            },
+            {
+                id: "szkolenie_tabor",
+                category: "Tabor",
+                title: "Dodatkowe uprawnienia taborowe",
+                desc: "Wniosek o wpisanie kolejnej zajezdni lub dopuszczenie do nowej grupy taboru po krótkiej jeździe próbnej.",
+                price: 220
+            },
+            {
+                id: "wzorowy_kierowca",
+                category: "Profil",
+                title: "Wyróżnienie: Wzorowy Kierowca",
+                desc: "Złote oznaczenie przy nicku na liście załogi oraz priorytet przy przydziale służb specjalnych.",
+                price: 250
+            }
+        ];
+
+        const pointsStorageKey = `vmza_punkty_${user.toLowerCase()}`;
+        if (localStorage.getItem(pointsStorageKey) === null) {
+            localStorage.setItem(pointsStorageKey, "250");
+        }
+
+        let activeCategory = "Wszystkie";
+        let showAllPurchases = false;
+
+        function getBalance() {
+            return parseInt(localStorage.getItem(pointsStorageKey) || "0", 10);
+        }
+
+        function setBalance(val) {
+            localStorage.setItem(pointsStorageKey, String(Math.max(0, val)));
+            document.getElementById("pointsBalance").innerText = getBalance();
+        }
+
+        function getPurchases() {
+            return JSON.parse(localStorage.getItem("vmza_zakupy")) || [];
+        }
+
+        function savePurchases(list) {
+            localStorage.setItem("vmza_zakupy", JSON.stringify(list));
+        }
+
+        function showShopFeedback(text, type = "ok") {
+            const box = document.getElementById("shopFeedback");
+            box.textContent = text;
+            box.className = `feedback-banner ${type}`;
+        }
+
+        function buyItem(itemId) {
+            const item = OFERTA_SKLEPU.find((x) => x.id === itemId);
+            if (!item) return;
+
+            const currentPoints = getBalance();
+            if (currentPoints < item.price) {
+                showShopFeedback(`Za mało punktów na "${item.title}" (brakuje ${item.price - currentPoints} pkt).`, "warn");
+                return;
+            }
+
+            setBalance(currentPoints - item.price);
+
+            const now = new Date();
+            const stamp = `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.${now.getFullYear()} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+            const purchases = getPurchases();
+            purchases.unshift({
+                id: Date.now(),
+                buyer: user,
+                itemTitle: item.title,
+                category: item.category,
+                price: item.price,
+                date: stamp
+            });
+            savePurchases(purchases);
+
+            showShopFeedback(`Zrealizowano zakup: "${item.title}" (-${item.price} pkt). Zgłoszenie widoczne dla dyspozytorów.`, "ok");
+            renderShop();
+            renderHistory();
+        }
+
+        function removePurchase(purchaseId) {
+            const purchases = getPurchases().filter((p) => p.id !== purchaseId);
+            savePurchases(purchases);
+            renderHistory();
+            showShopFeedback("Usunięto pozycję z historii zakupów.", "ok");
+        }
+
+        function renderShop() {
+            const balance = getBalance();
+            document.getElementById("pointsBalance").innerText = balance;
+
+            const query = (document.getElementById("shopSearch").value || "").trim().toLowerCase();
+            const grid = document.getElementById("shopGrid");
+
+            const filtered = OFERTA_SKLEPU.filter((item) => {
+                const catOk = activeCategory === "Wszystkie" || item.category === activeCategory;
+                const searchOk = !query || item.title.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
+                return catOk && searchOk;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="empty-state">Brak pozycji spełniających kryteria wyszukiwania.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((item) => {
+                const canAfford = balance >= item.price;
+                return `
+                    <div class="shop-card">
+                        <div class="shop-card-top">
+                            <span class="shop-cat">${item.category}</span>
+                            <div class="shop-title">${item.title}</div>
+                            <div class="shop-desc">${item.desc}</div>
+                        </div>
+                        <div class="shop-card-bottom">
+                            <span class="shop-price">${item.price} pkt</span>
+                            <button type="button" class="btn-buy" ${canAfford ? "" : "disabled"} onclick="buyItem('${item.id}')">
+                                ${canAfford ? "Wykup" : "Brak pkt"}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderHistory() {
+            const all = getPurchases();
+            const list = showAllPurchases
+                ? all
+                : all.filter((p) => p.buyer.toLowerCase() === user.toLowerCase());
+
+            document.getElementById("historyHeading").innerText = showAllPurchases
+                ? "Zakupy całej załogi (podgląd dyspozytorski)"
+                : "Twoje zrealizowane zakupy";
+
+            const container = document.getElementById("historyList");
+            if (!list.length) {
+                container.innerHTML = `<div class="empty-state">Brak zrealizowanych zakupów do wyświetlenia.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((p) => `
+                <div class="history-row">
+                    <div>
+                        <div class="history-title">${p.itemTitle}</div>
+                        <div class="history-meta">${showAllPurchases ? `Kierowca: ${p.buyer} · ` : ""}${p.category} · ${p.date}</div>
+                    </div>
+                    <div class="history-right">
+                        <span class="history-cost">-${p.price} pkt</span>
+                        ${isManager ? `<button type="button" class="mini-btn" onclick="removePurchase(${p.id})">Zrealizowano / Usuń</button>` : ""}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("filterTabs").addEventListener("click", (e) => {
+            const btn = e.target.closest(".filter-btn");
+            if (!btn) return;
+            activeCategory = btn.dataset.cat;
+            document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderShop();
+        });
+
+        document.getElementById("shopSearch").addEventListener("input", renderShop);
+
+        document.getElementById("toggleAllPurchasesBtn").addEventListener("click", (e) => {
+            showAllPurchases = !showAllPurchases;
+            e.target.innerText = showAllPurchases ? "Pokaż tylko moje zakupy" : "Pokaż zakupy całej załogi";
+            renderHistory();
+        });
+
+        // Menu mobilne
+        const sidebar = document.getElementById("sidebar");
+        const menuToggle = document.getElementById("menuToggle");
+        const backdrop = document.getElementById("sidebarBackdrop");
+
+        function setSidebar(open) {
+            sidebar.classList.toggle("open", open);
+            backdrop.classList.toggle("open", open);
+        }
+
+        menuToggle.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
+        backdrop.addEventListener("click", () => setSidebar(false));
+        sidebar.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => setSidebar(false));
+        });
+
+        renderShop();
+        renderHistory();
     </script>
 </body>
 </html>
