@@ -174,6 +174,11 @@
             gap: 18px;
         }
 
+        .main-content > * {
+            width: 100%;
+            max-width: 1440px;
+        }
+
         .top-bar {
             display: flex;
             flex-wrap: wrap;
@@ -271,6 +276,7 @@
             display: grid;
             grid-template-columns: repeat(7, minmax(0, 1fr));
             gap: 10px;
+            align-items: stretch;
         }
 
         .day-card {
@@ -283,7 +289,10 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: space-between;
             gap: 5px;
+            min-height: 118px;
+            height: 100%;
             transition: border-color 0.15s, background-color 0.15s;
         }
 
@@ -360,6 +369,7 @@
             border-left: 3px solid #d32f2f;
             border-radius: 5px;
             padding: 16px 20px;
+            min-height: 82px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -450,6 +460,7 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
+            align-items: stretch;
         }
 
         .crew-item {
@@ -461,6 +472,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 12px;
+            height: 100%;
         }
 
         .crew-item.is-me {
@@ -539,10 +551,19 @@
                 gap: 8px;
             }
 
+            .day-card {
+                min-height: 104px;
+                height: auto;
+            }
+
             .detail-card {
                 flex-direction: column;
                 align-items: flex-start;
                 padding: 14px 16px;
+            }
+
+            .crew-item {
+                height: auto;
             }
 
             .search-input {
@@ -697,191 +718,183 @@
 
             const days = [];
             for (let i = 0; i < 7; i++) {
-                const current = new Date(monday);
-                current.setDate(monday.getDate() + i);
-                days.push(current);
+                const current = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+                days.push({
+                    date: current,
+                    iso: formatIsoDate(current),
+                    shortDay: skrotyDni[current.getDay()],
+                    fullDay: pelneDni[current.getDay()],
+                    dayNum: current.getDate(),
+                    shortMonth: skrotyMiesiecy[current.getMonth()],
+                    fullMonth: pelneMiesiace[current.getMonth()],
+                    year: current.getFullYear()
+                });
             }
             return days;
         }
 
-        function getDutyForMemberOnDate(member, dateObj, scheduleDb) {
-            const dayNum = dateObj.getDate();
-            const iso = formatIsoDate(dateObj);
-
-            const candidates = [
-                `${member.nick}_${iso}`,
-                `${member.nick}_${dayNum}`,
-                member.id ? `${member.nick} (${member.id})_${dayNum}` : null
-            ].filter(Boolean);
-
-            for (const key of candidates) {
-                if (scheduleDb[key]) {
-                    return scheduleDb[key];
-                }
-            }
-            return "";
+        function getScheduleDb() {
+            return JSON.parse(localStorage.getItem("baza_grafiku")) || {};
         }
 
-        function renderGrafik() {
-            const scheduleDb = JSON.parse(localStorage.getItem("baza_grafiku")) || {};
-            const weekDays = getWeekDays(weekOffset);
-            const firstDay = weekDays[0];
-            const lastDay = weekDays[6];
+        function getShiftFor(nick, isoDate) {
+            const db = getScheduleDb();
+            const direct = db[`${nick}_${isoDate}`];
+            if (direct) return String(direct).trim();
 
+            const matchedKey = Object.keys(db).find(
+                (k) => k.toLowerCase() === `${nick}_${isoDate}`.toLowerCase()
+            );
+            return matchedKey ? String(db[matchedKey]).trim() : "";
+        }
+
+        function countCrewOnDay(isoDate) {
+            return KADRA.filter((m) => Boolean(getShiftFor(m.nick, isoDate))).length;
+        }
+
+        function renderAll() {
+            const days = getWeekDays(weekOffset);
+            if (!days.some((d) => d.iso === selectedDateKey)) {
+                selectedDateKey = days[0].iso;
+            }
+
+            const first = days[0];
+            const last = days[6];
             document.getElementById("weekRangeLabel").innerText =
-                `${firstDay.getDate()} ${skrotyMiesiecy[firstDay.getMonth()]} – ${lastDay.getDate()} ${skrotyMiesiecy[lastDay.getMonth()]}`;
+                `${first.dayNum} ${first.shortMonth} – ${last.dayNum} ${last.shortMonth} ${last.year}`;
 
-            const activeMember = currentMember || { nick: user, id: "", role: "Kierowca" };
+            const myDutiesCount = days.filter((d) => Boolean(getShiftFor(user, d.iso))).length;
+            document.getElementById("week-summary").innerText =
+                `${myDutiesCount} ${myDutiesCount === 1 ? "służba" : myDutiesCount >= 2 && myDutiesCount <= 4 ? "służby" : "służb"} w tym tygodniu`;
 
-            let weekDutiesCount = 0;
-            weekDays.forEach((d) => {
-                if (getDutyForMemberOnDate(activeMember, d, scheduleDb)) {
-                    weekDutiesCount++;
-                }
-            });
-
-            const dutyWord = weekDutiesCount === 1 ? "służba" : (weekDutiesCount >= 2 && weekDutiesCount <= 4 ? "służby" : "służb");
-            document.getElementById("week-summary").innerText = `${weekDutiesCount} ${dutyWord} w tym tygodniu`;
-
-            const daysGrid = document.getElementById("daysGrid");
             const todayIso = formatIsoDate(new Date());
+            const daysGrid = document.getElementById("daysGrid");
 
-            let html = "";
-            weekDays.forEach((d) => {
-                const iso = formatIsoDate(d);
-                const isSelected = iso === selectedDateKey;
-                const isToday = iso === todayIso;
-                const duty = getDutyForMemberOnDate(activeMember, d, scheduleDb);
+            daysGrid.innerHTML = days.map((day) => {
+                const shift = getShiftFor(user, day.iso);
+                const crewCount = countCrewOnDay(day.iso);
+                const isSelected = day.iso === selectedDateKey;
+                const isToday = day.iso === todayIso;
 
-                const assignedCount = KADRA.reduce((acc, m) => {
-                    return acc + (getDutyForMemberOnDate(m, d, scheduleDb) ? 1 : 0);
-                }, 0);
-
-                html += `
-                    <button type="button" class="day-card ${isSelected ? "selected" : ""}" onclick="selectDay('${iso}')">
-                        <span class="day-name">${skrotyDni[d.getDay()]}${isToday ? " · DZIŚ" : ""}</span>
-                        <span class="day-number">${d.getDate()}</span>
-                        <span class="day-month">${skrotyMiesiecy[d.getMonth()]}</span>
-                        ${duty
-                            ? `<span class="duty-tag">${duty}</span>`
-                            : `<span class="free-label">wolne</span>`
+                return `
+                    <button type="button" class="day-card ${isSelected ? "selected" : ""}" data-iso="${day.iso}">
+                        <span class="day-name">${day.shortDay}${isToday ? " · DZIŚ" : ""}</span>
+                        <span class="day-number">${day.dayNum}</span>
+                        <span class="day-month">${day.shortMonth} ${day.year}</span>
+                        ${
+                            shift
+                                ? `<span class="duty-tag" title="${shift}">${shift}</span>`
+                                : `<span class="free-label">Brak służby</span>`
                         }
-                        <span class="day-meta">${assignedCount} obsadzonych</span>
+                        <span class="day-meta">Załoga: ${crewCount}</span>
                     </button>
                 `;
+            }).join("");
+
+            daysGrid.querySelectorAll(".day-card").forEach((card) => {
+                card.addEventListener("click", () => {
+                    selectedDateKey = card.dataset.iso;
+                    renderAll();
+                });
             });
-            daysGrid.innerHTML = html;
 
-            renderSelectedDayDetail(weekDays, activeMember, scheduleDb);
-            renderCrewForSelectedDay(weekDays, scheduleDb);
-        }
+            const selectedDay = days.find((d) => d.iso === selectedDateKey) || days[0];
+            const mySelectedShift = getShiftFor(user, selectedDay.iso);
+            const activeCrewCount = countCrewOnDay(selectedDay.iso);
 
-        function renderSelectedDayDetail(weekDays, activeMember, scheduleDb) {
             const detailCard = document.getElementById("detailCard");
-            const foundDate = weekDays.find((d) => formatIsoDate(d) === selectedDateKey) || weekDays[0];
-            const duty = getDutyForMemberOnDate(activeMember, foundDate, scheduleDb);
-            const dateLabel = `${foundDate.getDate()} ${pelneMiesiace[foundDate.getMonth()]} ${foundDate.getFullYear()} (${pelneDni[foundDate.getDay()]})`;
+            detailCard.innerHTML = `
+                <div>
+                    <div class="detail-eyebrow">${selectedDay.fullDay} · ${selectedDay.iso}</div>
+                    <div class="detail-title">${selectedDay.dayNum} ${selectedDay.fullMonth} ${selectedDay.year}</div>
+                    <div class="detail-desc">
+                        ${
+                            mySelectedShift
+                                ? `Twój przydział dla <strong>${user}</strong>: <strong>${mySelectedShift}</strong>`
+                                : `Brak przypisanej służby dla <strong>${user}</strong> w tym dniu.`
+                        }
+                    </div>
+                </div>
+                <span class="status-box ${mySelectedShift ? "active-duty" : ""}">
+                    ${mySelectedShift ? `Służba: ${mySelectedShift}` : `Aktywna załoga: ${activeCrewCount}`}
+                </span>
+            `;
 
-            if (duty) {
-                detailCard.innerHTML = `
-                    <div>
-                        <div class="detail-eyebrow">${dateLabel}</div>
-                        <div class="detail-title">Zaplanowana służba: ${duty}</div>
-                        <div class="detail-desc">Kierowca: ${activeMember.nick}${activeMember.id ? ` [nr ${activeMember.id}]` : ""} · ${activeMember.role}</div>
-                    </div>
-                    <span class="status-box active-duty">W grafiku</span>
-                `;
-            } else {
-                detailCard.innerHTML = `
-                    <div>
-                        <div class="detail-eyebrow">${dateLabel}</div>
-                        <div class="detail-title">Brak służby w tym dniu</div>
-                        <div class="detail-desc">Brak przypisanego kursu dla kierowcy ${activeMember.nick}. Sprawdź służby pozostałych osób poniżej.</div>
-                    </div>
-                    <span class="status-box">Wolne</span>
-                `;
-            }
+            document.getElementById("crewHeading").innerText =
+                `Służby załogi w dniu ${selectedDay.dayNum} ${selectedDay.fullMonth} (${selectedDay.iso})`;
+
+            renderCrewList(selectedDay.iso);
         }
 
-        function renderCrewForSelectedDay(weekDays, scheduleDb) {
-            const crewSection = document.getElementById("crewSection");
+        function renderCrewList(isoDate) {
+            const query = (document.getElementById("crewSearch").value || "").trim().toLowerCase();
             const crewList = document.getElementById("crewList");
-            const crewHeading = document.getElementById("crewHeading");
-            const searchQuery = (document.getElementById("crewSearch").value || "").trim().toLowerCase();
-
-            crewSection.style.display = "flex";
-
-            const foundDate = weekDays.find((d) => formatIsoDate(d) === selectedDateKey) || weekDays[0];
-            crewHeading.innerText = `Służby załogi — ${foundDate.getDate()} ${pelneMiesiace[foundDate.getMonth()]} ${foundDate.getFullYear()}`;
 
             const filtered = KADRA.filter((m) => {
-                if (!searchQuery) return true;
+                if (!query) return true;
+                const shift = getShiftFor(m.nick, isoDate).toLowerCase();
                 return (
-                    m.nick.toLowerCase().includes(searchQuery) ||
-                    m.id.toLowerCase().includes(searchQuery) ||
-                    m.role.toLowerCase().includes(searchQuery)
+                    m.nick.toLowerCase().includes(query) ||
+                    (m.id && m.id.toLowerCase().includes(query)) ||
+                    m.role.toLowerCase().includes(query) ||
+                    shift.includes(query)
                 );
             });
 
             crewList.innerHTML = filtered.map((m) => {
-                const shift = getDutyForMemberOnDate(m, foundDate, scheduleDb);
+                const shift = getShiftFor(m.nick, isoDate);
                 const isMe = m.nick.toLowerCase() === user.toLowerCase();
+                const nrText = m.id ? ` · Nr ${m.id}` : "";
+
                 return `
                     <div class="crew-item ${isMe ? "is-me" : ""}">
                         <div>
-                            <div class="crew-nick">${m.nick}${m.id ? ` <span style="color:#858585;font-weight:500;">(${m.id})</span>` : ""}</div>
+                            <div class="crew-nick">${m.nick}${nrText}</div>
                             <div class="crew-role">${m.role}</div>
                         </div>
                         <span class="crew-shift-tag ${shift ? "assigned" : ""}">
-                            ${shift || "Wolne"}
+                            ${shift || "Brak służby"}
                         </span>
                     </div>
                 `;
             }).join("");
         }
 
-        function selectDay(iso) {
-            selectedDateKey = iso;
-            renderGrafik();
-        }
-
         document.getElementById("prevWeekBtn").addEventListener("click", () => {
             weekOffset -= 1;
-            const days = getWeekDays(weekOffset);
-            selectedDateKey = formatIsoDate(days[0]);
-            renderGrafik();
+            renderAll();
         });
 
         document.getElementById("nextWeekBtn").addEventListener("click", () => {
             weekOffset += 1;
-            const days = getWeekDays(weekOffset);
-            selectedDateKey = formatIsoDate(days[0]);
-            renderGrafik();
+            renderAll();
         });
 
         document.getElementById("todayBtn").addEventListener("click", () => {
             weekOffset = 0;
             selectedDateKey = formatIsoDate(new Date());
-            renderGrafik();
+            renderAll();
         });
 
         document.getElementById("modeMineBtn").addEventListener("click", () => {
             activeMode = "mine";
             document.getElementById("modeMineBtn").classList.add("active");
             document.getElementById("modeCrewBtn").classList.remove("active");
-            renderGrafik();
+            document.getElementById("crewSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
 
         document.getElementById("modeCrewBtn").addEventListener("click", () => {
             activeMode = "crew";
             document.getElementById("modeCrewBtn").classList.add("active");
             document.getElementById("modeMineBtn").classList.remove("active");
-            renderGrafik();
             document.getElementById("crewSection").scrollIntoView({ behavior: "smooth", block: "start" });
         });
 
-        document.getElementById("crewSearch").addEventListener("input", renderGrafik);
+        document.getElementById("crewSearch").addEventListener("input", () => {
+            renderCrewList(selectedDateKey);
+        });
 
+        // Menu mobilne
         const sidebar = document.getElementById("sidebar");
         const menuToggle = document.getElementById("menuToggle");
         const backdrop = document.getElementById("sidebarBackdrop");
@@ -897,8 +910,7 @@
             btn.addEventListener("click", () => setSidebar(false));
         });
 
-        renderGrafik();
-        setInterval(renderGrafik, 10000);
+        renderAll();
     </script>
 </body>
 </html>
